@@ -1,0 +1,10 @@
+{#- For forms marked data-once: after a submit, disable the button and show the form's waiting text. -#}
+<script>
+for (const form of document.querySelectorAll("form[data-once]")) {
+  const button = form.querySelector("button");
+  const note = form.querySelector(".wait");
+  form.addEventListener("submit", () => { button.disabled = true; note.hidden = false; });
+  // "pageshow" also runs after the Back button, so the form can be used again.
+  window.addEventListener("pageshow", () => { button.disabled = false; note.hidden = true; });
+}
+</script>

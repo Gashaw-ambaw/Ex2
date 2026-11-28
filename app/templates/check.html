@@ -4,13 +4,15 @@
 {% block content %}
 <h1>Check my repo</h1>
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
-<form method="post" action="/check">
+<form method="post" action="/check" data-once>
   <p>Paste the link to your public GitHub repo.</p>
   <input type="text" name="url" value="{{ url }}" placeholder="https://github.com/owner/repo" required
          style="width: 100%; box-sizing: border-box; padding: 0.5rem;">
   <p><button type="submit">Check</button></p>
+  <p class="wait" hidden>Checking... this can take up to a minute.</p>
 </form>
 <p>One report per minute. The report is not saved.</p>
+{% include "submit_once.html" %}
 {% if report %}
 <h2>Report: {{ report.repo }}</h2>
 {% if not report.found %}

@@ -190,7 +190,8 @@ def test_run_and_table_tc94(lecturer, llm):
     reply = lecturer.post("/repos/run", data={"link": [LINK, "https://github.com/u/secret"]})
     assert reply.status_code == 303 and reply.headers["location"] == "/repos"
     page = lecturer.get("/repos").text
-    for text in ("some-user/repo-a", "u/secret", "private or not found", "too short", "missing",
+    for text in ("some-user/repo-a", "u/secret", "private or not found", "<td>ok (3.9 KB)</td>",
+                 "<td>too short (2.0 KB)</td>", "<td>missing</td>",
                  "Remark &lt;one&gt;.", "1 ok (1 repo)", "Written by a model, may be wrong"):
         assert text in page, text
     assert REFRESH not in page
@@ -225,3 +226,20 @@ def test_class_page_button_tc94(app, student):
     assert CHECK_LINK in student.get("/c").text
     app.state.attendance.start_class()
     assert CHECK_LINK in student.get("/c").text
+
+
+# TC-96: after a submit the button is disabled and a waiting text shows (the script runs in the browser).
+ONCE = 'document.querySelectorAll("form[data-once]")'
+
+
+def test_check_form_sent_once_tc96(student):
+    for page in (student.get("/check").text, check(student).text):
+        assert '<form method="post" action="/check" data-once>' in page
+        assert '<p class="wait" hidden>Checking... this can take up to a minute.</p>' in page
+        assert ONCE in page and "button.disabled = true" in page and '"pageshow"' in page
+
+
+def test_run_form_sent_once_tc96(lecturer):
+    page = upload(lecturer, make_csv([csv_row(LINK)])).text
+    assert '<form method="post" action="/repos/run" data-once>' in page
+    assert '<p class="wait" hidden>Starting the review...</p>' in page and ONCE in page

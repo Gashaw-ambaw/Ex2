@@ -33,10 +33,12 @@
 <ul style="overflow-wrap: anywhere;">{% for cell in invalid %}<li>{{ cell }}</li>{% endfor %}</ul>
 {% endif %}
 {% if links and not running %}
-<form method="post" action="/repos/run">
+<form method="post" action="/repos/run" data-once>
   {% for link in links %}<input type="hidden" name="link" value="{{ link }}">{% endfor %}
   <button type="submit">Run review</button>
+  <p class="wait" hidden>Starting the review...</p>
 </form>
+{% include "submit_once.html" %}
 {% endif %}
 {% endif %}
 
