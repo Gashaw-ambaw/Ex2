@@ -303,7 +303,7 @@ flowchart TD
 1. The student opens the Check page and pastes the link to the repo.
 2. The system cleans the link and applies the limits: one report per minute per browser, and a daily cap for the whole system.
 3. The system checks that the repo is accessible, then reads its file list and README.
-4. Layer 1 (code, no AI): for each checklist item the system looks for a file whose path ends with the item's file name and compares its size in KB with the range. It checks the README links: files in the repo (ok, broken); Drive, OneDrive, SharePoint ("cannot verify"); other addresses are not opened ("not checked").
+4. Layer 1 (code, no AI): for each checklist item the system looks for a file whose path ends with the item's file name, at a folder boundary, ignoring case, and compares its size in KB with the range. It checks the README links: files in the repo (ok, broken); Drive, OneDrive, SharePoint ("cannot verify"); other addresses are not opened ("not checked").
 5. Layer 2 (language model): the model writes 3 remarks about the README. If the lecturer ran UC-12, the system adds per item the class counts of each status.
 6. The system shows the report: file checks with sizes, class counts, link checks and remarks. It marks what was checked by code and what was written by a model that may be wrong.
 7. The student can download the report.

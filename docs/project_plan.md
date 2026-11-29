@@ -1,6 +1,6 @@
 # Project Plan – Ex2
 
-Status: draft (stage 1). Last updated: 28/11/2026. Deadline: Monday 30/11/2026, 23:59.
+Status: draft (stage 1). Last updated: 29/11/2026. Deadline: Monday 30/11/2026, 23:59.
 Closed decisions are in `decisions.md`. Everything below is open or a working assumption.
 Read first: `decisions.md`, `use_cases.md`, `sow.md`.
 
@@ -49,7 +49,7 @@ Read first: `decisions.md`, `use_cases.md`, `sow.md`.
 |---|---|---|
 | S1 | Hosting with HTTPS on Android phones, cookies, Google sign-in in the WhatsApp in-app browser, test-user cap (about 100 vs roster about 102); hosting model (serverless or a small always-on server), long jobs (ffmpeg), SQLite persistence, fixed redirect URL | Done 21/11 (`test_log.md`): Railway; Trial plan (D23) |
 | S2 | Time-based QR and up to 100 simultaneous marks | Load check done 26/11, local (`test_log.md`) |
-| S3 | Location (about 50 m) in the real hall, on a class day | On a class day (date not set). Not started |
+| S3 | Location (about 50 m) in the real hall, on a class day | Partly done 29/11 (`test_log.md`): inside the hall no flag; outside not checked |
 | S4 | Head count on class photos against manual counts | Done 27/11 (`test_log.md`, D37) |
 | S5 | F4 summary from a Hebrew transcript | Done 28/11 on one real Hebrew transcript (`test_log.md`, D39) |
 | S6 | F5 report on 2-3 repos | Done 28/11 on 4 public Ex1 repos (`test_log.md`, D41, D42) |
@@ -80,4 +80,4 @@ Also: a survey of existing tools for the tools report.
 | 29/11 | F5 thin slice, tools report, results, README. | F5 built and live-checked 28/11; tools report, results, README: planned |
 | 30/11 | Final check and submission (by 23:59). | Planned |
 
-S3 happens on the next class day. A rehearsal with 2-3 people is planned on 26/11; the in-class demo is on 8/12/2026.
+S3 was partly done on 29/11 (section 5). A rehearsal with 2-3 people is planned on 26/11; the in-class demo is on 8/12/2026.

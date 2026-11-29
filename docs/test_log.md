@@ -217,7 +217,24 @@ Setup: the deployed app on Railway, no GITHUB_TOKEN; a hand-made CSV with synthe
 - Approximate: about $0.10 in total at $2 and $10 per million tokens (price from the plan, not checked against the price list). The Console usage page lagged behind the log.
 - The 4 repos use README.md, SRS.md, ALGORITHM.md, DATA.md, testing.md or TESTING.md; none uses STP.md, so the default is testing.md.
 - Seen in the live check (Claude, built-in browser): in one run the first remark on an English README was in German; the instruction was tightened.
-- NOT VERIFIED: the tightened instruction and the sizes in the class table on the live site; a Hebrew README; a large class; whether raw downloads count in the API limit.
+- NOT VERIFIED: the disabled Run review button; a Hebrew README; a large class; whether raw downloads count in the API limit.
+
+Second check, 29/11/2026. Setup: the deployed app, no GITHUB_TOKEN, the same hand-made CSV (4 links, 1 invalid); Claude in the built-in browser pressed Run review.
+
+- MEASURED [TC-94] The class table shows the size in KB in every cell (for example "too long (6.0 KB)") and a "Class" row with counts per item.
+- ESTIMATE [TC-93] The review of 4 repos finished in under a minute (by eye, not timed).
+- MEASURED [TC-87] Each of the 4 repos got exactly 3 remarks, all in English, no lead-in line, no duplicate. The earlier German remark did not come back in this run (one run, 4 READMEs).
+- Judged by me: the remarks are on topic; I did not check each claim against the READMEs.
+- After Run review the page showed "Reviewing: 0 of 4. This page refreshes every 20 s."
+- NOT VERIFIED: the disabled Run review button (the page reloaded at once, the button state was not seen).
+
+## S3 live check (29/11/2026)
+
+Setup: the deployed app, in the real lecture hall, during class, lecturer signed in, Android phone.
+
+- MEASURED [no TC] "Use my current location" saved the new location and replaced the old one (the old one was saved at another place).
+- MEASURED [TC-21] A mark made inside the hall got no flag at all (not even a location flag).
+- NOT VERIFIED: a mark from outside the hall (a flag "location" expected); the distance from the saved point and the accuracy the browser reported were not measured; one hall, one phone.
 
 ## F5 known limits
 

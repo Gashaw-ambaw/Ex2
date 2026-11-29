@@ -1,6 +1,6 @@
 # Decisions
 
-Closed decisions only. Open items are in `project_plan.md`. Last updated: 26/11/2026.
+Closed decisions only. Open items are in `project_plan.md`. Last updated: 29/11/2026.
 
 | # | Decision | Reason (rejected alternative) | Source |
 |---|---|---|---|

@@ -11,7 +11,7 @@ Attendance (F1), comments (F2) and polls (F3) work end to end on real Android de
 
 | Deliverable (`sow.md` section 2) | Status | Evidence |
 |---|---|---|
-| F1 Attendance | Met, with limits: location gives a flag, not a block; the hall was not tested (S3), also for the head count. | `test_log.md`: F1 live checks, F1 rehearsal (TC-43), S2 load check (TC-44), S4 spike, S4 live check |
+| F1 Attendance | Met, with limits: location gives a flag, not a block; in the hall a mark from inside got no flag (MEASURED, 29/11, one hall, one phone), a mark from outside is NOT VERIFIED (S3); the head count was not tried in the hall. | `test_log.md`: F1 live checks, F1 rehearsal (TC-43), S2 load check (TC-44), S4 spike, S4 live check, S3 live check |
 | F2 Comments, F3 Polls | Met | `test_log.md`: F2 live check, F3 live check |
 | F4 Lecture summary (thin) | Met, with limits: one real 45-minute lecture, judged by me; needs a Zoom transcript. | `test_log.md`: F4 live check |
 | F5 Repo report (thin) | Met, with limits: 4 repos; remarks instead of ratings (D41); a remark can be wrong. | `test_log.md`: F5 live check |
@@ -34,7 +34,7 @@ Attendance (F1), comments (F2) and polls (F3) work end to end on real Android de
 
 ## Not tested
 
-NOT VERIFIED: other halls and larger classes; a lecture longer than 45 minutes; the live refusal of a PDF (TC-70 only); a photo upload from a phone camera; "Counting failed" on the live site (TC-30 only); iPhone; the WhatsApp in-app browser; location in the real hall (S3); the deployed app under load and on campus Wi-Fi; NFR-03 (95% of students marked within the window); the 100 test-user cap and the Google publishing status; the 120-day cookie; Hebrew names in the exported CSV; F5 with a Hebrew README or a large class; the tightened F5 remark instruction and the class table sizes on the live site.
+NOT VERIFIED: other halls and larger classes; a lecture longer than 45 minutes; the live refusal of a PDF (TC-70 only); a photo upload from a phone camera; "Counting failed" on the live site (TC-30 only); iPhone; the WhatsApp in-app browser; location in the real hall from outside the range (S3; a mark from inside got no flag, MEASURED, one hall, one phone); the deployed app under load and on campus Wi-Fi; NFR-03 (95% of students marked within the window); the 100 test-user cap and the Google publishing status; the 120-day cookie; Hebrew names in the exported CSV; F5 with a Hebrew README or a large class; the disabled Run review button.
 
 ## Lessons learned
 
@@ -57,4 +57,4 @@ Full lists in `test_log.md`: "F1 known limits", "F2-F3 known limits", "F4 known 
 
 ## Future
 
-S3 (location in the hall); the head count in the real hall; fewer lecturer actions; F4-F5 beyond the thin slice; the optional flows (D35); iPhone and WhatsApp tests; a load check on the deployed app.
+S3 (a mark from outside the hall; block or flag); the head count in the real hall; fewer lecturer actions; F4-F5 beyond the thin slice; the optional flows (D35); iPhone and WhatsApp tests; a load check on the deployed app.
