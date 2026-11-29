@@ -129,7 +129,7 @@ The assumptions are in `sow.md` section 6 (line 60) and are not copied here. One
 | NFR-08 | store no ID numbers, and no identity with comments and poll answers | F1, F2, F3 | Must | D8, D10, D11 | |
 | NFR-09 | apply one retention rule: everything stored is kept until the end of the semester, then deleted; uploaded files are deleted after processing; the F5 student report is not stored; F5 limit counters reset daily; the checklist and the class location are kept until changed | All | Must | D21 | |
 | NFR-10 | stay under a provider spending limit for model calls in F4 and F5 (`MODEL_SPEND_LIMIT`) | F4, F5 | Must | D13; sow.md:47 | S5, S6 |
-| NFR-11 | show the user interface in English, and write summaries (F4) and reports (F5) in the language of the input (the transcript or the README) | All | Must | D22; use_cases.md (UI texts are in English) | |
+| NFR-11 | show the user interface in Hebrew, and write summaries (F4) and reports (F5) in the language of the input (the transcript or the README) | All | Must | D22 | |
 | NFR-12 | run from a clean checkout with the README steps, and the tests run | All | Must | sow.md:20 | |
 
 ### 3.4 Parameters
@@ -239,7 +239,7 @@ The Test column is filled in the STP. Several test cases verify each FR. NFR-01 
 | B11 | The STP must cover all 73 alternative flows counted in `use_cases.md` (3, 4, 6, 8, 4, 7, 5, 5, 4, 4, 6, 9, 6, 2 for UC-00 to UC-13). |
 | B12 | "Device" means a browser (cookie); D16 and UC-09 use both words. |
 | B13 | The F5 comparison with class counts is Must (FR-13), consistent with the assignment text (feature 5: "including comparisons to other students' work"), D13, `sow.md:19`, `sow.md:31` and `README.md:42`. It is limited to counts: the lecturer rejected a rubric (D13), and a similarity check needs a sandbox. |
-| B14 | Decided 18/11, now D22: the user interface is in English; summaries and reports are written in the language of the input (NFR-11). |
+| B14 | Decided 18/11, changed 29/11, now D22: the user interface is in Hebrew; summaries and reports are written in the language of the input (NFR-11). |
 | B15 | Decided 21/11 (D23): the demo runs on Railway, an always-on host (S1 done); Trial plan while it is enough, else Hobby (changed 28/11; before: Hobby, 22/11). |
 | B16 | Decided 20/11: the lecturer may use any device with a browser; a laptop is the main assumption (2a, 2c). |
 | B17 | Decided 20/11 (said by the lecturer): students use Android phone browsers. iPhone is not tested and not guaranteed (2a, 2c, 3.1, NFR-01). |
