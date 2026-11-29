@@ -58,4 +58,4 @@ Full lists in `test_log.md`: "F1 known limits", "F2-F3 known limits", "F4 known 
 
 ## Future
 
-S3 (a mark from outside the hall; block or flag); the head count in the real hall; fewer lecturer actions; F4-F5 beyond the thin slice; the optional flows (D35); iPhone and WhatsApp tests; a load check on the deployed app.
+S3 (a mark from outside the hall); the head count in the real hall; fewer lecturer actions; F4-F5 beyond the thin slice; the optional flows (D35); iPhone and WhatsApp tests; a load check on the deployed app.

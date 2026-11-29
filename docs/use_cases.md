@@ -111,7 +111,7 @@ Status: draft. Last updated: 21/11/2026. Read with `decisions.md` (D1-D28).
 - 5a. Already marked: the system shows the earlier time. No second mark.
 - 5b. The window is closed: "Attendance is closed; ask the lecturer."
 - 5c. This device already marked another student in this class: the attempt is blocked and flagged for the lecturer (D16).
-- 5d. Location is out of range or permission is denied: handled per D9. Block or flag is open until spike S3; for now the mark is recorded with a flag.
+- 5d. Location is out of range or permission is denied: the mark is recorded with a flag (D9).
 
 **Postconditions:** One attendance row exists: roster entry, class, time, source "self", flags (if any). Only a yes/no location is stored.
 

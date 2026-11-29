@@ -17,7 +17,7 @@ Read first: `decisions.md`, `use_cases.md`, `sow.md`.
 - Marking happens once, at the end of the class, in a 5-minute window.
 - The attendance QR rotates every 5-10 s. The code is time-based and stateless (secret on the server, current and previous window accepted). A student has about 60 s after scanning to submit.
 - Each roster entry is marked once per class. The device is registered once; later classes are scan, confirm the name, one tap.
-- Flags for the lecturer: several identities on one device, location out of range (block or flag: S3), count gap.
+- Flags for the lecturer: several identities on one device, location out of range (a flag, D9), count gap.
 - Photo count counts people only, using a pre-trained model.
 - Late students are added by the lecturer and labelled "manual".
 - Expected load: up to 100 simultaneous marks (roster about 102).
@@ -28,7 +28,7 @@ Read first: `decisions.md`, `use_cases.md`, `sow.md`.
 
 | # | Question | How we decide |
 |---|---|---|
-| 1 | Location: block or flag only | Spike S3 in the real hall |
+| 1 | Location: block or flag only | Resolved: a flag, not a block (D9) |
 | 2 | QR rotation and window timing | Initial values set (SRS 3.4): `QR_ROTATE_SEC` 10, `ATT_WINDOW_SEC` 300, `SUBMIT_SEC` 60; calibrate in S2 |
 | 3 | Count method and tolerance | Resolved: YOLOX-s with tiling, tolerance 5% (D37) |
 | 4 | Language, framework, hosting | Resolved: Python, FastAPI, SQLite; Railway Trial while it is enough, else Hobby (D23) |
@@ -62,7 +62,7 @@ Also: a survey of existing tools for the tools report.
 |---|---|
 | Google sign-in blocked in in-app browsers or by the user cap | Test early (S1); decide a replacement |
 | Burst of marks on campus Wi-Fi | Load test, rehearse, stateless server |
-| Indoor GPS inaccurate | Range of tens of meters; flag or block, decided in S3 |
+| Indoor GPS inaccurate | Range of tens of meters; a flag, not a block (D9) |
 | A student in the corridor marks without being in class | Known limit; the photo count shows the gap |
 | Count model unreliable | Calibrate; alert only |
 | Prompt injection through README text in F5 | Treat repo text as data; the model writes remarks about one README only; the class comparison is counts (D41) |

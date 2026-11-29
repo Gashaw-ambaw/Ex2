@@ -128,6 +128,6 @@ Every FR-01 to FR-20 appears in section 3. FR-16 to FR-20 are cross-cutting or s
 Details are in `project_plan.md`.
 - S1: done (`test_log.md`, D23); Railway Trial.
 - S2: QR timing; up to 100 simultaneous marks (database write load).
-- S3: block or flag (FR-04); no structural impact.
+- S3: a flag, not a block (D9); no structural impact.
 - S4: done (`test_log.md`, D37): an open-source detector on our server (option A); no hosted service.
 - S5: done for F4 (D39). S6: done on 4 repos (`test_log.md`, D41, D42); GitHub limits not verified.
