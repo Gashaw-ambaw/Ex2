@@ -102,7 +102,7 @@ flowchart LR
 
 Alternative: serverless with a hosted database. It changes the database and needs another way to run background jobs (rejected after S1, D23). Cloud service models: lecture 04a.
 One fixed URL is needed: the Google redirect and the fixed class QR (FR-16) depend on it.
-Environment variable names only: `LECTURER_PASSWORD`, `SECRET_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `LLM_API_KEY`, `BASE_URL`, `DB_PATH`, `GITHUB_TOKEN` (required unless S6 shows otherwise; about 60 unauthenticated requests per hour, not verified).
+Environment variable names only: `LECTURER_PASSWORD`, `SECRET_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `LLM_API_KEY`, `BASE_URL`, `DB_PATH`, `GITHUB_TOKEN` (optional, D42; about 60 unauthenticated requests per hour, not verified).
 
 ## 7. Traceability
 
@@ -130,4 +130,4 @@ Details are in `project_plan.md`.
 - S2: QR timing; up to 100 simultaneous marks (database write load).
 - S3: block or flag (FR-04); no structural impact.
 - S4: done (`test_log.md`, D37): an open-source detector on our server (option A); no hosted service.
-- S5: done for F4 (D39). S6: timings, GitHub limits.
+- S5: done for F4 (D39). S6: done on 4 repos (`test_log.md`, D41, D42); GitHub limits not verified.

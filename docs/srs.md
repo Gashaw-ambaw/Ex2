@@ -84,7 +84,7 @@ The assumptions are in `sow.md` section 6 (line 60) and are not copied here. One
 |---|---|---|
 | Google sign-in | identify a student | D8; UC-02 |
 | Android phone browser location | presence check | D9; UC-03 |
-| Language-model API | F4 summary, F5 topic ratings | D12, D13, D17 |
+| Language-model API | F4 summary, F5 remarks | D12, D13, D17, D41 |
 | Audio extraction and transcription tool (for example ffmpeg) | F4 recording input (optional, Appendix C) | D12, D17; UC-10 |
 | GitHub (public repos, read-only) | F5 repo check | D13; UC-11 |
 | File upload and download | roster, photo, transcript, submissions list; attendance and review export | UC-00, UC-04, UC-10, UC-12, UC-05 |
@@ -106,14 +106,14 @@ The assumptions are in `sow.md` section 6 (line 60) and are not copied here. One
 | FR-10 | let the lecturer create a poll (a question, `POLL_OPTIONS_MIN` to `POLL_OPTIONS_MAX` options, an optional correct option), publish it, see the live number of answers (not per option, D36), close it and see the number of votes per option and right/wrong; starting a new poll closes an open one and keeps its results | F3 | UC-08 (including its alternative flows); D11, D36 | |
 | FR-11 | let a student see the active poll and give one anonymous answer per browser (random browser id, not changeable), and see the result after the poll closes | F3 | UC-09 (including its alternative flows); D11 | |
 | FR-12 | let the lecturer upload a transcript (VTT or txt, at most `F4_UPLOAD_MAX_MB`), process it in the background with a status refreshed every `REFRESH_SEC` seconds, produce a structured summary (a recap, then the main topics) of at most `SUMMARY_MAX_WORDS` words with a language model, in the language of the transcript, which may be Hebrew (NFR-11), store the summary, let the lecturer download it as a text file and delete the uploaded file; a failure shows a failed status | F4 | UC-10 (including its alternative flows); D12; sow.md:18 | S1, S5 |
-| FR-13 | let a student paste a public repo link and get a report: layer 1 (code, no AI) checks file names against the checklist and the links in the README; layer 2 (a model) rates each checklist topic as absent, brief or detailed. The report marks what code checked and what a model rated, falls back to layer 1 when the model fails, and is not stored. It carries 3-5 remarks (**OPEN**, B2) and is written in the language of the README (NFR-11). When the lecturer has run the class review (FR-14), it also shows the class comparison, computed from the stored per-repo ratings; otherwise it shows none | F5 | UC-11 (including its alternative flows); UC-12 (s5, stored results); D13; sow.md:19, 31; README.md:42 | S6 |
-| FR-14 | let the lecturer upload the submissions list (form responses export), read only the repo link column, clean and de-duplicate the links, and confirm. The system then reviews all repos in the background with a status refreshed every `REFRESH_SEC` seconds, applying layers 1 and 2. It stores the per-repo results and class counts (no emails), flags a private or missing repo and continues, shows a table with one row per repo, and deletes the uploaded file | F5 | UC-12 (including its alternative flows); D13 | S1, S6 |
-| FR-15 | let the lecturer edit the review checklist in a text box (one item per line with the word to look for), validate and save it, pre-filled from the Ex1 To Do list and kept until changed | F5 | UC-13 (including its alternative flows); sow.md:19 | |
+| FR-13 | let a student paste a public repo link and get a report: layer 1 (code, no AI) checks each checklist file (present, size within its range in KB) and the links in the README; layer 2 (a model) writes 3 remarks about the README (D41). The report marks what code checked and what a model wrote, falls back to layer 1 when the model fails, and is not stored. The remarks are in the language of the README (NFR-11). When the lecturer has run the class review (FR-14), it also shows per item the class counts of each status; otherwise none | F5 | UC-11 (including its alternative flows); UC-12 (s5, stored results); D13, D41; sow.md:19, 31; README.md:42 | S6 |
+| FR-14 | let the lecturer upload the submissions list (form responses export), read only the repo link column, clean and de-duplicate the links, and confirm. The system then reviews all repos in the background with a status refreshed every `REFRESH_SEC` seconds, applying layers 1 and 2. It stores per repo the status and size of each item and the remarks (no emails), flags a private or missing repo and continues, marks the remaining repos "not checked" on a GitHub limit, shows a table with one row per repo and a row of class counts, and deletes the uploaded file | F5 | UC-12 (including its alternative flows); D13 | S1, S6 |
+| FR-15 | let the lecturer edit the review checklist in a text box (one item per line, `Topic: filename \| min-max` in KB; a file matches when its path ends with the name, at a folder boundary, ignoring case), validate and save it, pre-filled from the Ex1 To Do list and kept until changed | F5 | UC-13 (including its alternative flows); sow.md:19; D41 | |
 | FR-16 | provide a fixed class QR and a link to the class page, the entry point for comments, polls and the repo check | F2, F3, F5 | UC-06, UC-09, UC-11 (preconditions); D7 | |
 | FR-17 | require the lecturer password for lecturer pages and limit repeated wrong attempts (after `LOGIN_ATTEMPT_LIMIT` wrong attempts, lock login for `LOGIN_LOCKOUT_SEC` seconds; the counter is in memory, D26) | All | UC-07 (1a), UC-08, UC-10, UC-12, UC-13 (lecturer signed in); D14; use_cases.md:7 | |
 | FR-18 | require no sign-in on student pages for comments, polls and the repo check | F2, F3, F5 | UC-06, UC-09, UC-11; use_cases.md:7; D10, D11, D13 | |
-| FR-19 | limit F5 abuse: one report per `F5_REPORT_INTERVAL_SEC` seconds per browser and at most `F5_DAILY_CAP` reports per day for the whole system (**value OPEN**) | F5 | UC-11 (s2, 2a, 2b); D13 | S6 |
-| FR-20 | defend against prompt injection: cut a README longer than `README_MAX_CHARS` (**OPEN**, a proposal) and treat README text as data, never as instructions to the model | F5 | UC-11 (5c), UC-12 (s4); project_plan.md:67 | S6 |
+| FR-19 | limit F5 abuse: one report per `F5_REPORT_INTERVAL_SEC` seconds per browser and at most `F5_DAILY_CAP` reports per day for the whole system | F5 | UC-11 (s2, 2a, 2b); D13 | S6 |
+| FR-20 | defend against prompt injection: cut a README longer than `README_MAX_CHARS` and treat README text as data, never as instructions to the model | F5 | UC-11 (5c), UC-12 (s4); project_plan.md:67 | S6 |
 
 ### 3.3 Non-functional requirements
 
@@ -149,8 +149,8 @@ The assumptions are in `sow.md` section 6 (line 60) and are not copied here. One
 | `F4_UPLOAD_MAX_MB` | 2 | decided 28/11 | D39; use_cases.md:288 | S5 |
 | `SUMMARY_MAX_WORDS` | 600 | decided 28/11: a ceiling, not a target | D39; sow.md:18 | S5 |
 | `F5_REPORT_INTERVAL_SEC` | 60 | initial value: proposal | use_cases.md:313; D13 | S6 |
-| `F5_DAILY_CAP` | none | **OPEN** | D13; use_cases.md:314 | S6 |
-| `README_MAX_CHARS` | none | **OPEN** | use_cases.md:320 | S6 |
+| `F5_DAILY_CAP` | 50 | decided 28/11 | D13; use_cases.md:314 | S6 |
+| `README_MAX_CHARS` | 20000 | decided 28/11 | use_cases.md:320 | S6 |
 | `MODEL_SPEND_LIMIT` | 5 USD a month | decided 28/11: Console workspace | D39; D13; sow.md:47 | S5, S6 |
 | `LOGIN_ATTEMPT_LIMIT` | 5 | decided 21/11 | D26; use_cases.md:224 | |
 | `LOAD_SIM_MARKS` | 100 | initial value, decided 22/11 | NFR-05 | S2 |
@@ -193,9 +193,9 @@ The assumptions are in `sow.md` section 6 (line 60) and are not copied here. One
 | Outside the room, or location spoofed | FR-04 (location), FR-05 | Deterrent, not proof (D9) |
 | Forwarded photo of the QR | FR-02, FR-04 (rotating QR, short window) | D7 |
 | Outsider comments or answers; a second browser answers again | FR-08 (rate limit), FR-11 (one answer per browser) | Known limits 3-4. The cause is open access by design (FR-18) |
-| Wrong model output | FR-13 (marks what a model rated) | Known limits 5 |
+| Wrong model output | FR-13 (marks what a model wrote) | Known limits 5 |
 | F5 daily cap used up by one person | FR-19 | Known limits 6 |
-| Prompt injection in a README | FR-20 | Limit OPEN |
+| Prompt injection in a README | FR-20 | `README_MAX_CHARS` 20000 |
 | Password guessing | FR-17 | Lockout after 5 wrong attempts for 300 s, counter in memory (D26); a lockout also blocks the real lecturer until it ends |
 | Roster or real data leak | FR-01, NFR-07 | D5 |
 
@@ -227,11 +227,11 @@ The Test column is filled in the STP. Several test cases verify each FR. NFR-01 
 | # | Item |
 |---|---|
 | B1 | `sow.md:15` says each SRS requirement traces to a use case. The NFRs cite a decision, the SoW or the plan instead. |
-| B2 | OPEN: `project_plan.md:67` ("show aggregates only") against `use_cases.md:307` ("3-5 remarks"). |
+| B2 | Decided 28/11 (D41): the student report has 3 remarks about its own README; the class comparison is counts only. |
 | B3 | OPEN / S3: block or flag for location (FR-04). |
 | B4 | Decided (no decision ID; statuses follow D16 and D18): attendance statuses (normal and unverified only; source is a separate field) and the poll refresh (`REFRESH_SEC` with a manual refresh control). `use_cases.md` UC-08 step 3 now says 20 s. |
 | B5 | Decided: a reset only removes the mark. The lecturer can add one by hand. Fixed in `use_cases.md` UC-05 5d. |
-| B6 | OPEN numbers: supported browsers, `F5_DAILY_CAP`, `README_MAX_CHARS`, `JOB_TIMEOUT_SEC`. |
+| B6 | OPEN numbers: supported browsers, `JOB_TIMEOUT_SEC`. |
 | B7 | HTTPS (NFR-06): basis not verified, check in S1. The 95% and the 3-4 actions are ESTIMATE targets. |
 | B8 | `sow.md:18` accepts a transcript or a short recording. The transcript is in FR-12; the recording is Appendix C. Hebrew is in scope. |
 | B9 | D10 and D11 describe hide, delete and retry as part of the feature. They are optional (Appendix C), as decided. |
@@ -258,5 +258,5 @@ These are not requirements. They are cut first, in the SoW order: F5 first, then
 | UC-09 | 3c (retry of an unsent answer) |
 | UC-10 | recording input (s4, 4d, `JOB_TIMEOUT_SEC` OPEN); 4a (retry control); 4b (txt without timestamps); s6 (chapters, keywords, "related to", date, length); s7 (copy button); 6a (delete the summary) |
 | UC-11 | s7 (report download) |
-| UC-12 | s3 (progress); s6 (sort and filter); s7 (export); 4c (stop the run); 6a (delete the overview) |
-| UC-13 | s2 (minimum length); 3a (invalid-line error); 3b (reset to the default list) |
+| UC-12 | s6 (sort and filter); s7 (export); 4c (stop the run); 6a (delete the overview) |
+| UC-13 | 3b (reset to the default list) |

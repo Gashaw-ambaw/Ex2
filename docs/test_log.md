@@ -202,6 +202,36 @@ Third check, same day, after the download and the titles:
 - [TC-81, TC-82] The titles and the "Download .txt" button next to "Summarize" worked on the live site (judged by me).
 - Judged by me: the second summary added nothing that was not said.
 
+## F5 live check (28/11/2026)
+
+Setup: the deployed app on Railway, no GITHUB_TOKEN; a hand-made CSV with synthetic emails and 4 public Ex1 repos (the owner's own and others'; none named here).
+
+- MEASURED [TC-92] The CSV gave 4 links and 1 invalid; the header row was skipped, a duplicate removed, ".git" cleaned.
+- ESTIMATE [TC-93] The class review of 4 repos took about 30 to 40 s (by eye).
+- MEASURED [TC-85] The `HEAD` tree request and the raw README download worked.
+- MEASURED [TC-86, TC-87, TC-89] The student report showed sizes, statuses, class counts, link checks and 3 remarks.
+- MEASURED [TC-83, TC-84, TC-85] An invalid link, a repo that does not exist and "Wait a moment" gave the expected texts.
+- MEASURED [TC-84] With a clock: a report accepted at 19:00:28 UTC, refused 44 s later, accepted 70 s after the first. An earlier doubt about the 60 s window was not reproduced.
+- [TC-96] The phone check of the disabled Check button passed.
+- MEASURED (Railway log) 12 model calls: 36,832 input and 2,488 output tokens; of the 12 calls, 4 were the class review (2.1 to 7.7K input) and 8 were student reports; per student report about 2.1-2.9K input and 150-230 output.
+- Approximate: about $0.10 in total at $2 and $10 per million tokens (price from the plan, not checked against the price list). The Console usage page lagged behind the log.
+- The 4 repos use README.md, SRS.md, ALGORITHM.md, DATA.md, testing.md or TESTING.md; none uses STP.md, so the default is testing.md.
+- Seen in the live check (Claude, built-in browser): in one run the first remark on an English README was in German; the instruction was tightened.
+- NOT VERIFIED: the tightened instruction and the sizes in the class table on the live site; a Hebrew README; a large class; whether raw downloads count in the API limit.
+
+## F5 known limits
+
+- Only a README in the repo root gets remarks and the link check.
+- A link cell that is not https://github.com/owner/repo is listed as invalid.
+- A report that ends in a GitHub limit still counts toward the minute and the daily limit.
+- An empty repo shows every file as missing.
+- A remark can be wrong: one called Ex0.py a mistake in an Ex1 repo, but the assignment names Ex0.py.
+- Without GITHUB_TOKEN, more than about 50 repos per hour need a token (not verified).
+- The size is in bytes, so code blocks and diagrams make a file look longer.
+- One person can use up the daily cap; F4 and F5 share the $5 monthly limit.
+- The Console usage page lags.
+- Not built: report download; sort, filter, export, stop and delete in the class table; checklist reset; a checklist editor in a table; student names or emails in the lecturer table (FR-14 says no emails; a later decision); model review of other files; opening outside links; xlsx lists or a second link column; several files with one name (the first path counts); other branches; very large file trees; escaping a closing readme tag; colour and layout work.
+
 ## F4 known limits
 - The download gives only the latest summary of the latest session.
 - Titles are guessed: a short line without end punctuation is shown as a title even if it is not one. Not built: two title levels.

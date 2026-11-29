@@ -303,9 +303,9 @@ flowchart TD
 1. The student opens the Check page and pastes the link to the repo.
 2. The system cleans the link and applies the limits: one report per minute per browser, and a daily cap for the whole system.
 3. The system checks that the repo is accessible, then reads its file list and README.
-4. Layer 1 (code, no AI): for each checklist item the system looks for a file whose name contains the item's word, and checks the links in the README.
-5. Layer 2 (language model): the system rates each checklist topic in the README (absent, brief, detailed), compares with the class counts if the lecturer ran UC-12, and writes 3-5 remarks.
-6. The system shows the report: checks, comparison, remarks. It marks what was checked by code and what by a model that may be wrong.
+4. Layer 1 (code, no AI): for each checklist item the system looks for a file whose path ends with the item's file name and compares its size in KB with the range. It checks the README links: files in the repo (ok, broken); Drive, OneDrive, SharePoint ("cannot verify"); other addresses are not opened ("not checked").
+5. Layer 2 (language model): the model writes 3 remarks about the README. If the lecturer ran UC-12, the system adds per item the class counts of each status.
+6. The system shows the report: file checks with sizes, class counts, link checks and remarks. It marks what was checked by code and what was written by a model that may be wrong.
 7. The student can download the report.
 
 **Alternative flows**
@@ -313,9 +313,9 @@ flowchart TD
 - 2a. Less than a minute since the last report: "Wait a moment".
 - 2b. The daily cap is reached: "Try again tomorrow".
 - 3a. The repo is private or not found: the report says so.
-- 3b. GitHub limits requests or is down: "Try again later".
+- 3b. GitHub limits requests or is down: "Try again in about an hour".
 - 4a. A link to Drive or OneDrive needs permission: the report says "cannot verify", not "broken".
-- 5a. The model fails: the report has layer 1 only.
+- 5a. The model fails: the report has the code checks only, with "Model check not available".
 - 5b. The lecturer has not run UC-12: there is no class comparison.
 - 5c. The README is very long: it is cut. Text in it that tries to instruct the model is treated as data.
 
@@ -327,19 +327,19 @@ flowchart TD
 **Preconditions:** The lecturer is signed in. A checklist exists (UC-13).
 
 **Main flow**
-1. The lecturer opens the Submissions page and uploads the list file (the form responses export).
+1. The lecturer opens the Repos page and uploads the list file (the CSV of the form responses).
 2. The system reads only the repo link column, cleans the links, removes duplicates, and shows the number of links. The lecturer confirms.
 3. The lecturer taps "Run review". The system works in the background and shows progress ("12 of 25"). The page refreshes every 20 seconds.
-4. For each repo the system runs layer 1 and has a model rate the README topics.
+4. For each repo the system runs layer 1 and has the model write the remarks.
 5. The system stores the per-repo results and the class counts.
-6. The lecturer sees a table: one row per repo, with a mark for each checklist item, flags (private, no README, README short) and topic ratings. It can be sorted and filtered.
+6. The lecturer sees a table: one row per repo, with the status and size of each checklist item, flags (private or not found, no README, not checked: GitHub limit) and the remarks, and a row of class counts.
 7. The lecturer exports the table to a file.
 
 **Alternative flows**
 - 1a. The format is wrong or there is no link column: the system shows an error and saves nothing.
 - 2a. Some links are not valid: they are listed as "invalid" and skipped.
-- 4a. A repo is private or not found: its row is flagged and the run continues.
-- 4b. The model fails for a repo: its row has layer 1 only.
+- 4a. A repo is private or not found, or GitHub limits requests: its row is flagged and the run continues.
+- 4b. The model fails for a repo: its row has the code checks only.
 - 4c. The lecturer stops the run: the finished rows stay.
 - 6a. The lecturer deletes the overview.
 
@@ -351,8 +351,8 @@ flowchart TD
 **Preconditions:** The lecturer is signed in.
 
 **Main flow**
-1. The lecturer opens the Checklist page. It shows the current list, pre-filled for the demo from the Ex1 To Do (README with problem and scope, SRS, algorithm description, data description, test strategy, experiment report).
-2. The lecturer edits it in a text box, one item per line, with the word to look for. A minimum length may be added to a line.
+1. The lecturer opens the Repos page. It shows the current list, pre-filled for the demo from the Ex1 To Do: README.md, SRS.md, algorithm.md, data.md, testing.md, experiment.md, each 3-5 KB.
+2. The lecturer edits it in a text box, one item per line: `Topic: filename | min-max` (size in KB). A file matches when its path ends with the name, at a folder boundary, ignoring case.
 3. The lecturer taps "Save".
 4. The system validates the list and saves it.
 

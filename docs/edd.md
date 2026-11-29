@@ -244,6 +244,8 @@ Entities: `Comment`, `Poll`, `Answer`, `Summary`, `Job`, `RepoResult`, `Checklis
 
 Built 26/11 (steps 9-10) [P]: the controller finds the session (today's latest for students, the latest for the lecturer pages) and passes session_id. Routes: `/c`, `POST /c/comment`, `POST /c/answer` (no sign-in, `anon` cookie); `/class/link` (fixed QR of `BASE_URL/c`), `/comments`, `/comments/state`, `/polls`, `/polls/state`, `POST /polls/start`, `POST /polls/close`. `own()` gives only today's session. `start()` closes every open poll; with no session today the page says "Start class first.". `answer()` accepts only the open latest poll of the session ("ok", "already", "not accepted"). `results()` gives only the number of answers while the poll is open (D36).
 
+Built 28/11 [P]: `GET` and `POST /check` (no sign-in, `anon` cookie); `GET /repos`, `POST /repos/checklist`, `/repos/upload`, `/repos/run` (lecturer password; the links travel in the form, the list is not stored). `GitHubClient.tree()` and `readme()` (api.github.com and raw.githubusercontent.com only). `start_class_review(links)`; `JobRunner.progress()`. LlmGateway `complete(..., tag)`: the README is sent inside `<readme>` tags. The Check and Run review buttons are disabled after a submit.
+
 ## 3. Schema
 
 SQLite, times as UTC ISO text [U21]. Fields and keys are [P] unless tagged. "Delete" means the end-of-semester script deletes the rows [SDD, D21].
@@ -262,7 +264,7 @@ SQLite, times as UTC ISO text [U21]. Fields and keys are [P] unless tagged. "Del
 | `poll_answers` | PK(poll_id, anon_id), option_index, created_at [FR-11] | C-08 | yes |
 | `summaries` | id PK, session_id FK, text, created_at | C-10 | yes |
 | `jobs` | id PK, kind (summary / class_review), status, progress, total, boot_id, created_at, finished_at, error. UNIQUE(kind) where status = 'running' [S1, U21] | JobRunner | yes [U21] |
-| `repo_results` | id PK, job_id FK, repo_url, accessible, layer1_json, ratings_json, flags, created_at. No emails [FR-14] | C-11 | yes |
+| `repo_results` | id PK, job_id FK, repo_url, accessible, layer1_json, ratings_json (the remarks), flags, created_at. No emails [FR-14] | C-11 | yes |
 | `f5_reports` | id PK, anon_id, created_at. Gives the per-browser interval and the daily cap by date [SDD:90] | C-11 | yes |
 | `checklist` | id = 1, text, updated_at | C-11 | **no** [D21] |
 
@@ -483,7 +485,7 @@ Built 28/11 [P]: `GET` and `POST /summary` (latest session); the page refreshes 
 ## 7. Errors
 
 - A database error gives a short error page with status 500 [S1]. A wrong type, or a photo or transcript that is too large, gives an error, and nothing is stored (UC-00 2a, UC-04 1a, UC-10 2a).
-- A model failure makes the F4 job "failed"; F5 falls back to layer 1 (FR-13). A GitHub limit gives "Try again later" (UC-11 3b).
+- A model failure makes the F4 job "failed"; F5 falls back to layer 1 (FR-13). A GitHub limit gives "Try again in about an hour" (UC-11 3b).
 - Unique-key conflicts are normal answers, not errors: already marked, device reuse, second running job, second poll answer [P].
 
 ## 8. Configuration
@@ -528,5 +530,5 @@ F2-F5 in short: FR-08/09 CommentService, `comments`; FR-10/11 PollService, `poll
 
 - S2: QR timing (`QR_ROTATE_SEC`, `SUBMIT_SEC`, `ATT_WINDOW_SEC`) and up to 100 simultaneous marks on one SQLite file. Local load check done 26/11 (`test_log.md`); QR timing calibration and Railway not verified.
 - S3: block or flag when out of range (FR-04). The "no class location set" rule is a proposal. **Risk:** laptop geolocation can be inaccurate when the lecturer uses "Use my current location" (not verified, test in S3).
-- S6: the F5 limits.
+- S6: done (SRS 3.4, D42).
 - Not verified: `segno`, the 120-day cookies, the WhatsApp in-app browser and the 100 test-user cap [S1].

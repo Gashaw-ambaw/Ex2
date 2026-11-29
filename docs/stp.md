@@ -1,13 +1,13 @@
 # Test Plan
 
-Status: draft (F1-F4). Date: 22/11/2026; F2-F3 added 26/11/2026; F4 added 28/11/2026. Read with `srs.md`, `use_cases.md` and `edd.md` (section 10). IDs follow D20.
-F5 test cases are added when it is built; until then B11 (srs.md) is covered for F1-F4.
+Status: draft (F1-F5). Date: 22/11/2026; F2-F3 added 26/11/2026; F4 and F5 added 28/11/2026. Read with `srs.md`, `use_cases.md` and `edd.md` (section 10). IDs follow D20.
+B11 (srs.md) is covered for UC-00 to UC-13.
 
 ## 1. Strategy
 
-- Services (`QrTokens`, `AttendanceService`, `RosterService`, `StudentIdentity`, `HeadCountService`, `CommentService`, `PollService`) are tested through their public methods, on a temporary SQLite file per test and a set `Clock`. `Google` and `PeopleCounter` are fakes [EDD:493]; only TC-68 loads the real model. The language model client is a fake in all tests.
+- Services (`QrTokens`, `AttendanceService`, `RosterService`, `StudentIdentity`, `HeadCountService`, `CommentService`, `PollService`, `RepoReviewService`, `GitHubClient`) are tested through their public methods, on a temporary SQLite file per test and a set `Clock`. `Google` and `PeopleCounter` are fakes [EDD:493]; only TC-68 loads the real model. GitHub is a fake or a fake network. The language model client is a fake in all tests.
 - Controllers are thin: tested through the FastAPI test client, written after the code. Tests first only for classes with logic: `QrTokens`, the marking rules of `AttendanceService`, the count gap, `HeadCountService`, `CommentService` and `PollService` (TC-10 to TC-13, TC-21 to TC-26, TC-28 to TC-31, TC-47 to TC-51, TC-55 to TC-62, TC-65, TC-67, TC-68).
-- Test data: `sample_data/` only (`roster.csv`: 102 students and 2 staff rows; `roster_bad.csv`; `roster_duplicates.csv`). No real data (D5, NFR-07).
+- Test data: `sample_data/` only (`roster.csv`: 102 students and 2 staff rows; `roster_bad.csv`; `roster_duplicates.csv`; `submissions.csv`). No real data (D5, NFR-07).
 - Phone tests are manual, on 2-3 Android phones with the deployed app. The load test (S2) runs on the real mark endpoint on a local server (one uvicorn worker, a SQLite file), not on Railway: the deployed app has no test route and no real test accounts.
 - Parameter values are those of SRS 3.4: `ATT_WINDOW_SEC` 300, `QR_ROTATE_SEC` 10, `SUBMIT_SEC` 60, `GAP_TOLERANCE_PCT` 5, `PHOTO_MAX_MB` 10, `LOAD_SIM_MARKS` 100.
 
@@ -68,7 +68,7 @@ F5 test cases are added when it is built; until then B11 (srs.md) is covered for
 TC-08 and TC-09 run in two parts: the window side (state, close, expiry) in step 4; the scan side ("Attendance is closed", `check_scan`) in step 5.
 TC-27 to TC-32 and TC-66 to TC-68 run with S4 (27/11); TC-38 ran in step 5.
 
-## 3. F2-F4 test cases
+## 3. F2-F5 test cases
 
 | TC | FR | UC flow | Type | Expected result |
 |---|---|---|---|---|
@@ -105,8 +105,22 @@ TC-27 to TC-32 and TC-66 to TC-68 run with S4 (27/11); TC-38 ran in step 5.
 | TC-80 | FR-12, NFR-11 | UC-10 s7 | API | The file is the stored text (Hebrew too), UTF-8, ASCII name with the session date |
 | TC-81 | FR-12 | UC-10 s6-s7 | API | The download button shows only when a summary exists |
 | TC-82 | FR-12 | UC-10 s6 | unit, API | A short line without end punctuation is shown as a title; the text stays escaped |
+| TC-83 | FR-13 | UC-11 1a | unit, API | Only an https://github.com/owner/repo link is accepted; else an error, nothing counted |
+| TC-84 | FR-19 | UC-11 2a, 2b | unit, API | One report per 60 s per browser (refusals do not move the window); 50 a day by the Israel date |
+| TC-85 | FR-13 | UC-11 3a, 3b | unit, API | Private or missing repo is said; GitHub limit or down: "Try again in about an hour"; the token goes only to the API |
+| TC-86 | FR-13 | UC-11 s4, 4a | unit | File match by path end, size status, link results |
+| TC-87 | FR-13, FR-20, NFR-11 | UC-11 s5, 5c | unit | README as data, cut at 20000; 3 lines, same language, no lead-in in the instruction |
+| TC-88 | FR-13 | UC-11 5a | unit, API | Model error, empty answer, no key or no README: code checks only; no message in the log |
+| TC-89 | FR-13 | UC-11 s5, 5b | unit, API | Counts from the latest finished class review; none without one |
+| TC-90 | FR-13, FR-18 | UC-11 s1, s6 | unit, API | No sign-in; code and model parts marked; only the counter row stored |
+| TC-91 | FR-15 | UC-13 main, 3a | unit, API | Default list; save; a wrong line or empty list saves nothing |
+| TC-92 | FR-14 | UC-12 s1-s2, 1a, 2a | unit, API | Header skipped, link column found, duplicates removed, invalid listed, no names or emails kept |
+| TC-93 | FR-14 | UC-12 s4-s5, 4a, 4b | unit | One row per repo; private or model failure does not stop the run; GitHub limit marks the rest; one run at a time |
+| TC-94 | FR-14, FR-16, FR-17 | UC-12 s3, s6; UC-11 precondition | API | Password needed; table with sizes, flags, counts; progress refresh; "Check my repo" on /c |
+| TC-95 | FR-20 | UC-11 s5 | unit | The model call uses `<readme>` tags; F4 keeps `<transcript>` |
+| TC-96 | FR-19 | UC-11 s1; UC-12 s3 | API, manual | The forms carry the script that disables the button after a submit (behaviour: manual) |
 
-## 4. B11 coverage: alternative flows of UC-00 to UC-10 (56)
+## 4. B11 coverage: alternative flows of UC-00 to UC-13 (73)
 
 | UC | Flow | TC |
 |---|---|---|
@@ -166,5 +180,22 @@ TC-27 to TC-32 and TC-66 to TC-68 run with S4 (27/11); TC-38 ran in step 5.
 | UC-10 | 4c | TC-71 |
 | UC-10 | 4d | Could (srs App. C), not built |
 | UC-10 | 6a | Could (srs App. C), not built |
+| UC-11 | 1a | TC-83 |
+| UC-11 | 2a | TC-84 |
+| UC-11 | 2b | TC-84 |
+| UC-11 | 3a | TC-85 |
+| UC-11 | 3b | TC-85 |
+| UC-11 | 4a | TC-86 |
+| UC-11 | 5a | TC-88 |
+| UC-11 | 5b | TC-89 |
+| UC-11 | 5c | TC-87 |
+| UC-12 | 1a | TC-92 |
+| UC-12 | 2a | TC-92 |
+| UC-12 | 4a | TC-93 |
+| UC-12 | 4b | TC-93 |
+| UC-12 | 4c | Could (srs App. C), not built |
+| UC-12 | 6a | Could (srs App. C), not built |
+| UC-13 | 3a | TC-91 |
+| UC-13 | 3b | Could (srs App. C), not built |
 
-56 of 56 flows of UC-00 to UC-10 are listed: 47 have a TC, 9 are Could (srs App. C), not built (D35). The 17 flows of UC-11 to UC-13 are added when those features are built.
+73 of 73 flows of UC-00 to UC-13 are listed: 61 have a TC, 12 are Could (srs App. C), not built (D35).

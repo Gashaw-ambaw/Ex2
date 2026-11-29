@@ -1,6 +1,6 @@
 # Ex2 – Web-based Teaching Tool
 
-Status: F1-F4 built and live-checked (26-28/11), including the photo head count; F5 not built yet. Deadline: Monday 30/11/2026, 23:59.
+Status: F1-F5 built and live-checked (26-28/11), with limits (docs/results.md). Deadline: Monday 30/11/2026, 23:59.
 
 ## What it is
 
@@ -57,7 +57,7 @@ Written in English, in Markdown.
 | [Use cases](docs/use_cases.md) | Draft |
 | [SDD](docs/sdd.md) | Draft |
 | [EDD](docs/edd.md) | Draft |
-| [Test plan](docs/stp.md) | Draft (F1-F4) |
+| [Test plan](docs/stp.md) | Draft (F1-F5) |
 | [Results](docs/results.md) | In progress |
 | [Test log](docs/test_log.md) | In progress |
 | [AI usage](AI_USAGE.md) | In progress |
