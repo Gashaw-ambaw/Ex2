@@ -27,7 +27,7 @@
 {# UC-04: after the window is closed. The photo is counted and not saved. #}
 {% if session and session["window_opened_at"] and not state.open %}
 <h2>Class photo</h2>
-<form method="post" action="/class/photo" enctype="multipart/form-data">
+<form method="post" action="/class/photo" enctype="multipart/form-data" class="pair">
   <input type="file" name="photo" accept="image/*" required>
   <button type="submit">Count people</button>
 </form>
@@ -41,7 +41,7 @@
 <p class="error">No class location set: the location check is skipped.</p>
 {% endif %}
 {# One field. The button fills it from the browser location; then press Save. #}
-<form method="post" action="/class/location">
+<form method="post" action="/class/location" class="pair">
   <input type="text" id="location" name="location" placeholder="lat, lon" size="24" required>
   <button type="button" id="here" class="secondary">Use my current location</button>
   <button type="submit" class="secondary">Save location</button>

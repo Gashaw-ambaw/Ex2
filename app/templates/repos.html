@@ -128,7 +128,7 @@
 <p>Reviewing: {{ overview.job.progress }} of {{ overview.job.total }}. This page refreshes every {{ refresh_sec }} s.</p>
 {% else %}
 {% if overview.job and overview.job.status == "failed" %}<p class="error">Failed: run again.</p>{% endif %}
-<form method="post" action="/repos/upload" enctype="multipart/form-data">
+<form method="post" action="/repos/upload" enctype="multipart/form-data" class="pair">
   <input type="file" name="file" accept=".csv" required>
   <button type="submit">Upload list</button>
 </form>

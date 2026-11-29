@@ -49,7 +49,7 @@
 {% endif %}
 
 <h2>Add a mark by hand</h2>
-<form method="post" action="/class/review/add">
+<form method="post" action="/class/review/add" class="pair">
   <select name="roster_id">
     {% for entry in unmarked %}
     <option value="{{ entry.id }}">{{ entry.first_name }} {{ entry.last_name }} ({{ entry.email }})</option>
