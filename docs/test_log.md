@@ -188,19 +188,27 @@ Setup: the deployed app on Railway, with the first instruction (at most 200 word
 Second check, same day, after the longer and structured instruction (600 words, `max_tokens` 4000):
 
 - `/health` returned ok after the deploy.
-- MEASURED [TC-72] A real Hebrew lecture of 45 minutes: input 4527 tokens, output 1495, stop reason `end_turn` (not cut off).
+- MEASURED [TC-72] a real Hebrew lecture transcript (length not verified): input 4527 tokens, output 1495, stop reason `end_turn` (not cut off).
 - ESTIMATE About 380 words, under the 600 ceiling.
 - Approximate (Console): about $0.02 for this file.
 - Judged by me: the length is very good.
 - The summary has a recap and topics with titles, and now includes the poll topic.
 - The file chooser did not offer a PDF. The server's refusal of a PDF is NOT VERIFIED on the live site (TC-70 only).
-- NOT VERIFIED: a longer lecture (1.5 to 3 hours).
+- NOT VERIFIED at this check: a longer lecture (see "Full-lecture check").
 
 Third check, same day, after the download and the titles:
 
 - [TC-80] The downloaded .txt file was correct (judged by me).
 - [TC-81, TC-82] The titles and the "Download .txt" button next to "Summarize" worked on the live site (judged by me).
 - Judged by me: the second summary added nothing that was not said.
+
+Full-lecture check (29/11/2026). Setup: the deployed app; a real Hebrew lecture transcript, 92.5 KB (my figure), about 2.5 hours net (my figure).
+
+- MEASURED [TC-72] The summary was ready in under 45 s (clock, Claude in the built-in browser).
+- ESTIMATE About 550 words, under the 600 ceiling (by eye).
+- The summary goes through the lecture in order (judged by Claude, not checked against the transcript).
+- Judged by me: the summary is accurate (I read it against the lecture); the .txt download worked (I opened the file).
+- NOT VERIFIED: tokens and cost.
 
 ## F5 live check (28/11/2026)
 

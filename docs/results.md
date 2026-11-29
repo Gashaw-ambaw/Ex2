@@ -5,7 +5,7 @@ MEASURED = seen in a real run; NOT VERIFIED = not checked. Every check with its 
 
 ## Conclusion
 
-Attendance (F1), comments (F2) and polls (F3) work end to end on real Android devices (phones and a tablet) with the deployed app. The class photo count (S4) is built: on my laptop 11 of 11 test photos were within 10% of my count; on the deployed app one of these photos gave the same count as on the laptop. The lecture summary (F4) turned the Zoom transcript of a real 45-minute Hebrew lecture into a structured, downloadable summary. The repo check (F5) reviewed 4 public Ex1 repos: code checked file names, sizes and README links and counted the class statuses; a model wrote 3 remarks.
+Attendance (F1), comments (F2) and polls (F3) work end to end on real Android devices (phones and a tablet) with the deployed app. The class photo count (S4) is built: on my laptop 11 of 11 test photos were within 10% of my count; on the deployed app one of these photos gave the same count as on the laptop. The lecture summary (F4) turned a real Hebrew lecture transcript (length not verified) from Zoom into a structured, downloadable summary. The repo check (F5) reviewed 4 public Ex1 repos: code checked file names, sizes and README links and counted the class statuses; a model wrote 3 remarks.
 
 ## Against the SOW
 
@@ -13,7 +13,7 @@ Attendance (F1), comments (F2) and polls (F3) work end to end on real Android de
 |---|---|---|
 | F1 Attendance | Met, with limits: location gives a flag, not a block; in the hall a mark from inside got no flag (MEASURED, 29/11, one hall, one phone), a mark from outside is NOT VERIFIED (S3); the head count was not tried in the hall. | `test_log.md`: F1 live checks, F1 rehearsal (TC-43), S2 load check (TC-44), S4 spike, S4 live check, S3 live check |
 | F2 Comments, F3 Polls | Met | `test_log.md`: F2 live check, F3 live check |
-| F4 Lecture summary (thin) | Met, with limits: one real 45-minute lecture, judged by me; needs a Zoom transcript. | `test_log.md`: F4 live check |
+| F4 Lecture summary (thin) | Met, with limits: a real Hebrew lecture transcript (length not verified), judged by me; needs a Zoom transcript. | `test_log.md`: F4 live check |
 | F5 Repo report (thin) | Met, with limits: 4 repos; remarks instead of ratings (D41); a remark can be wrong. | `test_log.md`: F5 live check |
 | Documents | [fill on 30/11] | |
 | Code, tests, quick start | 521 automated tests pass (MEASURED, pytest, 29/11). Quick start: README.md. | `tests/`, `README.md` |
@@ -29,12 +29,13 @@ Attendance (F1), comments (F2) and polls (F3) work end to end on real Android de
 - Approximate (read from the Railway pages, 28/11): memory about 430 MB after several counts, under the 500 MB limit of the spike and the 1 GB RAM limit of the Trial plan.
 - MEASURED [TC-25, TC-17] A phone that had already marked another student was blocked; a tester not on the roster got "Contact the lecturer".
 - MEASURED [TC-65, TC-59] While a poll was open the lecturer page showed only the number of answers; after Close the phones showed Correct or Wrong.
-- MEASURED [TC-72] Deployed app: a 45-minute Hebrew lecture used 4527 input and 1495 output tokens; about $0.02 (approximate).
+- MEASURED [TC-72] Deployed app: a real Hebrew lecture transcript (length not verified) used 4527 input and 1495 output tokens; about $0.02 (approximate).
+- MEASURED [TC-72] Deployed app, 29/11: the summary of a full lecture transcript (92.5 KB, about 2.5 hours, my figures) was ready in under 45 s; accurate and downloadable, judged by me.
 - MEASURED Deployed app, F5: 12 model calls used 36,832 input and 2,488 output tokens; about $0.10 (approximate).
 
 ## Not tested
 
-NOT VERIFIED: other halls and larger classes; a lecture longer than 45 minutes; the live refusal of a PDF (TC-70 only); a photo upload from a phone camera; "Counting failed" on the live site (TC-30 only); iPhone; the WhatsApp in-app browser; location in the real hall from outside the range (S3; a mark from inside got no flag, MEASURED, one hall, one phone); the deployed app under load and on campus Wi-Fi; NFR-03 (95% of students marked within the window); the 100 test-user cap and the Google publishing status; the 120-day cookie; Hebrew names in the exported CSV; F5 with a Hebrew README or a large class; the disabled Run review button.
+NOT VERIFIED: other halls and larger classes; tokens and cost for a long lecture; the live refusal of a PDF (TC-70 only); a photo upload from a phone camera; "Counting failed" on the live site (TC-30 only); iPhone; the WhatsApp in-app browser; location in the real hall from outside the range (S3; a mark from inside got no flag, MEASURED, one hall, one phone); the deployed app under load and on campus Wi-Fi; NFR-03 (95% of students marked within the window); the 100 test-user cap and the Google publishing status; the 120-day cookie; Hebrew names in the exported CSV; F5 with a Hebrew README or a large class; the disabled Run review button.
 
 ## Lessons learned
 

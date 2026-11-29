@@ -46,4 +46,5 @@ Real roster and class photos were shown only in the planning chat to understand 
 | 28/11 | Claude Code, Claude (built-in browser) | F5: plan, tests first (TC-83 to TC-96), GitHub reader, checklist, class review, student report, live-check fixes, doc edits; Claude in the built-in browser ran the live check of the lecturer side and the /check page | Chose the checklist format, the comparison, the limits, D41 and D42; did the CSV upload and the phone check |
 | 29/11 | Claude Code, Claude (built-in browser) | Claude (built-in browser) ran the second F5 check on the lecturer page; doc edits for the F5 and S3 checks | I ran the S3 check in the hall |
 | 29/11 | Claude Code | Quick start, tools report, results, test results (stp.md section 5), D43, stale texts | Gave the sources (survey, Mermaid, tests), chose the STD form |
+| 29/11 | Claude Code, Claude (built-in browser) | Claude (built-in browser) ran the full-lecture summary check; doc edits | I supplied the transcript and its figures |
 | 22/11 | Claude Code | STP draft (F1): strategy, 44 test cases, B11 table for the 32 F1 flows | Approved the plan; review of the STP text later |
