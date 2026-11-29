@@ -13,7 +13,7 @@
 {% if poll.open %}
 {# No numbers per option here: the page may be projected in class (D36). #}
 <ol>{% for option in poll.options %}<li dir="auto">{{ option }}</li>{% endfor %}</ol>
-<button type="button" id="refresh">Refresh now</button>
+<button type="button" id="refresh" class="secondary">Refresh now</button>
 <p id="offline" class="error"></p>
 <form method="post" action="/polls/close">
   <input type="hidden" name="poll_id" value="{{ poll.id }}">

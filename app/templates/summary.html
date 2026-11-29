@@ -24,7 +24,7 @@
 </form>
 {% endif %}
 {# A GET form only opens the download. It shows next to Summarize when a summary exists. #}
-{% if parts %}<form method="get" action="/summary/download" style="display: inline;"><button type="submit">Download PDF</button></form>{% endif %}
+{% if parts %}<form method="get" action="/summary/download" style="display: inline;"><button type="submit" class="secondary">Download PDF</button></form>{% endif %}
 {% if configured and not running %}
 <p>Upload a VTT or txt transcript. The file is not saved.</p>
 {% endif %}

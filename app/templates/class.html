@@ -5,20 +5,6 @@
 <h1>Class</h1>
 {% for error in errors %}<p class="error">{{ error }}</p>{% endfor %}
 
-<h2>Class location</h2>
-{% if location %}
-<p>Set: {{ location[0] }}, {{ location[1] }}</p>
-{% else %}
-<p class="error">No class location set: the location check is skipped.</p>
-{% endif %}
-{# One field. The button fills it from the browser location; then press Save. #}
-<form method="post" action="/class/location">
-  <input type="text" id="location" name="location" placeholder="lat, lon" size="24" required>
-  <button type="button" id="here">Use my current location</button>
-  <button type="submit">Save location</button>
-</form>
-<p id="here-status"></p>
-
 <h2>Today</h2>
 {% if not session %}
 <p>Class has not started.</p>
@@ -35,9 +21,11 @@
 {# Shown in every state: on a closed window it answers with the closed message (D31). #}
 <form method="post" action="/class/open" style="display: inline;"><button type="submit">Open attendance</button></form>
 {# The fixed QR for comments and polls. A GET form only opens a page. #}
-<form method="get" action="/class/link" style="display: inline;"><button type="submit">Class link</button></form>
+<form method="get" action="/class/link" style="display: inline;"><button type="submit" class="secondary">Class link</button></form>
+{% endif %}
+
 {# UC-04: after the window is closed. The photo is counted and not saved. #}
-{% if session["window_opened_at"] and not state.open %}
+{% if session and session["window_opened_at"] and not state.open %}
 <h2>Class photo</h2>
 <form method="post" action="/class/photo" enctype="multipart/form-data">
   <input type="file" name="photo" accept="image/*" required>
@@ -45,14 +33,28 @@
 </form>
 <p>The photo is used only for counting and is not saved.</p>
 {% endif %}
+
+<h2>Class location</h2>
+{% if location %}
+<p>Set: {{ location[0] }}, {{ location[1] }}</p>
+{% else %}
+<p class="error">No class location set: the location check is skipped.</p>
+{% endif %}
+{# One field. The button fills it from the browser location; then press Save. #}
+<form method="post" action="/class/location">
+  <input type="text" id="location" name="location" placeholder="lat, lon" size="24" required>
+  <button type="button" id="here" class="secondary">Use my current location</button>
+  <button type="submit" class="secondary">Save location</button>
+</form>
+<p id="here-status"></p>
+
 {# UC-01 1b: when the window was used and is over, a new session can start (the old one and its marks stay). #}
-{% if session["window_opened_at"] and not state.open %}
+{% if session and session["window_opened_at"] and not state.open %}
 <h2>New session</h2>
 <form method="post" action="/class/new">
   <input type="text" name="name" placeholder="Name (optional), for example Tutorial" size="32">
-  <button type="submit">Start a new session</button>
+  <button type="submit" class="secondary">Start a new session</button>
 </form>
-{% endif %}
 {% endif %}
 
 <script>

@@ -25,19 +25,19 @@
     <td>{{ row.source }}</td>
     <td>{{ row.flags|join(", ") }}</td>
     <td>{{ row.status }}</td>
-    <td>
+    <td class="actions">
       {# Every change is a POST (D24). #}
       <form method="post" action="/class/review/status">
         <input type="hidden" name="mark_id" value="{{ row.mark_id }}">
         {% if row.status == "normal" %}
-        <button type="submit" name="status" value="unverified">Unverified</button>
+        <button type="submit" name="status" value="unverified" class="secondary">Unverified</button>
         {% else %}
-        <button type="submit" name="status" value="normal">Normal</button>
+        <button type="submit" name="status" value="normal" class="secondary">Normal</button>
         {% endif %}
       </form>
       <form method="post" action="/class/review/reset">
         <input type="hidden" name="mark_id" value="{{ row.mark_id }}">
-        <button type="submit">Reset</button>
+        <button type="submit" class="secondary">Reset</button>
       </form>
     </td>
   </tr>
@@ -60,6 +60,6 @@
 <p>A student who is not on the roster is added first on the <a href="/roster">Roster</a> page.</p>
 
 <h2>Export</h2>
-<form method="post" action="/class/review/export"><button type="submit">Export CSV</button></form>
+<form method="post" action="/class/review/export"><button type="submit" class="secondary">Export CSV</button></form>
 {% endif %}
 {% endblock %}

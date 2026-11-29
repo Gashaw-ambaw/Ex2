@@ -8,7 +8,8 @@
   {# Pico.css, classless: it styles plain HTML. The version is pinned. #}
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.classless.min.css">
   <style>
-    :root { --pico-font-size: 106.25%; }
+    :root { --pico-font-size: 106.25%; --pico-form-element-spacing-vertical: 0.35rem;
+            --pico-form-element-spacing-horizontal: 0.6rem; }
     body > header, body > main { max-width: 52rem; margin: 0 auto; padding: 0.75rem 1rem; }
     h1 { --pico-font-size: 1.7rem; }
     h2 { --pico-font-size: 1.35rem; margin-top: 2rem; }
@@ -30,8 +31,16 @@
     table { display: block; overflow-x: auto; }
     td, th { text-align: start; padding: 0.4rem 0.6rem; }
     tr.flagged td { background: #fff3cd; }
-    td button[type="submit"] { width: auto; margin: 0 0 0.3rem; padding: 0.3rem 0.7rem; white-space: nowrap; }
+    td button[type="submit"] { width: auto; margin: 0; }
     td form { margin: 0; }
+    td.actions { white-space: nowrap; }
+    td.actions form { display: inline; }
+    /* Secondary buttons: outline, as wide as the text. Filled stays for the main action of a section. */
+    button.secondary, button.quick, form[action="/check"][method="get"] button {
+      width: auto; padding-block: 0.3rem; padding-inline: 0.8rem;
+      background: transparent; color: var(--pico-primary); border-color: var(--pico-primary-background); }
+    button.secondary:hover, button.quick:hover, form[action="/check"][method="get"] button:hover {
+      background: #eaf2f9; color: var(--pico-primary); }
   </style>
   {% block head %}{% endblock %}
 </head>
@@ -45,7 +54,7 @@
       {% endfor %}
     </ul></nav>
     {# Logout is a POST button on every lecturer page (EDD 6, D24). #}
-    <form method="post" action="/logout"><button type="submit">Log out</button></form>
+    <form method="post" action="/logout"><button type="submit" class="secondary">Log out</button></form>
     {% endif %}
   </header>
   <main>

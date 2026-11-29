@@ -3,16 +3,34 @@
 {% block title %}Repos{% endblock %}
 {% block head %}{% if running %}<meta http-equiv="refresh" content="{{ refresh_sec }}">{% endif %}
 <style>
-  /* The checklist rows: on a phone Topic, File name, then Min, Max and Remove in one line. */
-  .item { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.5rem; align-items: end;
-          border: 1px solid #ddd; border-radius: 0.4rem; padding: 0.6rem; margin-bottom: 0.6rem; }
-  .item .number, .item .wide { grid-column: 1 / -1; }
+  /* The checklist rows. Phone: Topic, then File name, Min, Max and Remove. Wide: one line under a header. */
+  .item, .head { display: grid; gap: 0.4rem; align-items: end; padding-block: 0.3rem;
+                 grid-template-columns: 1.5rem minmax(0, 1fr) 3.6rem 3.6rem 2.4rem; }
+  .item { border-block-end: 1px solid #e3e3e3; }
+  .head { display: none; font-size: 0.75rem; color: var(--pico-muted-color); }
   .item label, .item input, .item button { margin: 0; min-width: 0; }
+  .item .name { display: block; font-size: 0.75rem; color: var(--pico-muted-color); }
+  .item .number { grid-row: 1; grid-column: 1; align-self: center; }
+  .item .topic { grid-row: 1; grid-column: 2 / -1; }
+  .item .file { grid-row: 2; grid-column: 1 / 3; }
+  .item .min { grid-row: 2; grid-column: 3; }
+  .item .max { grid-row: 2; grid-column: 4; }
+  .item .remove { grid-row: 2; grid-column: 5; width: 100%; padding: 0; line-height: 1;
+                  height: calc(1.5rem + var(--pico-form-element-spacing-vertical) * 2 + 2px); }
   .adds button { margin: 0 0 0.4rem; padding: 0.35rem 0.7rem; }
   @media (min-width: 768px) {
-    .item { grid-template-columns: 2fr 2fr 1fr 1fr auto; }
-    .item .number { grid-column: 1 / -1; }
-    .item .wide { grid-column: auto; }
+    .item, .head { grid-template-columns: 2rem 2fr 2fr 1fr 1fr 2.4rem; }
+    .item { --pico-form-element-spacing-vertical: 0.2rem; }
+    .head { display: grid; }
+    .item .topic, .item .file, .item .min, .item .max, .item .remove { grid-row: 1; }
+    .item .topic { grid-column: 2; }
+    .item .file { grid-column: 3; }
+    .item .min { grid-column: 4; }
+    .item .max { grid-column: 5; }
+    .item .remove { grid-column: 6; }
+    /* The header names the columns; the labels stay for screen readers. */
+    .item .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+                  white-space: nowrap; }
   }
 </style>{% endblock %}
 {% block content %}
@@ -26,9 +44,10 @@
 <form method="post" action="/repos/checklist" id="checklist-form">
   <textarea name="checklist" rows="8" style="width: 100%; box-sizing: border-box;">{{ checklist }}</textarea>
   <div id="editor" hidden>
+    <div class="head" aria-hidden="true"><span>#</span><span>Topic</span><span>File name</span><span>Min KB</span><span>Max KB</span></div>
     <div id="rows"></div>
     <p class="adds">
-      <button type="button" id="add-item">Add item</button>
+      <button type="button" id="add-item" class="secondary">Add item</button>
       {% for item in quick %}
       <button type="button" class="quick" data-topic="{{ item.topic }}" data-file="{{ item.filename }}" data-min="{{ '%g'|format(item.min_kb) }}" data-max="{{ '%g'|format(item.max_kb) }}">+ {{ item.filename }}</button>
       {% endfor %}
@@ -39,12 +58,12 @@
 {# One row. The fields have no name, so only the text box is sent. The patterns follow parse_checklist. #}
 <template id="row">
   <div class="item">
-    <strong class="number"></strong>
-    <label class="wide">Topic <input type="text" data-field="topic" required pattern="[^:]+" title="Without a colon"></label>
-    <label class="wide">File name <input type="text" data-field="file" required pattern="[^\|]+" title="Without the | sign" dir="ltr"></label>
-    <label>Min KB <input type="text" data-field="min" inputmode="decimal" required pattern="\s*\d+(\.\d+)?\s*" title="A number, for example 3 or 2.5"></label>
-    <label>Max KB <input type="text" data-field="max" inputmode="decimal" required pattern="\s*\d+(\.\d+)?\s*" title="A number, for example 5 or 7.5"></label>
-    <button type="button" class="remove">Remove</button>
+    <span class="number"></span>
+    <label class="topic"><span class="name">Topic</span> <input type="text" data-field="topic" required pattern="[^:]+" title="Without a colon"></label>
+    <label class="file"><span class="name">File name</span> <input type="text" data-field="file" required pattern="[^\|]+" title="Without the | sign" dir="ltr"></label>
+    <label class="min"><span class="name">Min KB</span> <input type="text" data-field="min" inputmode="decimal" required pattern="\s*\d+(\.\d+)?\s*" title="A number, for example 3 or 2.5"></label>
+    <label class="max"><span class="name">Max KB</span> <input type="text" data-field="max" inputmode="decimal" required pattern="\s*\d+(\.\d+)?\s*" title="A number, for example 5 or 7.5"></label>
+    <button type="button" class="remove secondary" aria-label="Remove item">&times;</button>
   </div>
 </template>
 <script>
@@ -65,7 +84,8 @@
   // Numbers the rows (row N is "Line N" in an error) and hides the quick buttons of listed files.
   function refresh() {
     var used = Array.from(rows.children, function (row, i) {
-      row.querySelector(".number").textContent = "Item " + (i + 1);
+      row.querySelector(".number").textContent = i + 1;
+      row.querySelector(".remove").setAttribute("aria-label", "Remove item " + (i + 1));
       return bare(value(row, "file"));
     });
     quick.forEach(function (button) { button.hidden = used.indexOf(bare(button.dataset.file)) >= 0; });
