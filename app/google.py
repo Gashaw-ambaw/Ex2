@@ -3,7 +3,7 @@ from authlib.integrations.starlette_client import OAuth
 
 
 def make_oauth(settings):
-    """Google sign-in (OpenID Connect), as in spike S1. No routes yet (step 5)."""
+    """Google sign-in (OpenID Connect), as in spike S1."""
     # Only prepares the Google client. It does not call Google until someone signs in.
     oauth = OAuth()
     oauth.register(
