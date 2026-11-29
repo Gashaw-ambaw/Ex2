@@ -24,7 +24,7 @@ from app.llm import LlmGateway
 from app.people_counter import PeopleCounter
 from app.polls import PollService
 from app.qr_tokens import QrTokens
-from app.repos import BAD_CSV, CSV_MAX_BYTES, RepoReviewService, links_from_csv
+from app.repos import BAD_CSV, CSV_MAX_BYTES, DEFAULT_CHECKLIST, RepoReviewService, links_from_csv, parse_checklist
 from app.roster import RosterService
 from app.settings import Settings
 from app.summaries import HINT as TRANSCRIPT_HINT
@@ -575,6 +575,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
             "saved": saved,
             # After an error the box keeps what the lecturer typed.
             "checklist": app.state.repos.checklist() if checklist is None else checklist,
+            "quick": parse_checklist(DEFAULT_CHECKLIST),  # The quick add buttons of the row editor.
             "links": links,
             "invalid": list(invalid),
             "overview": overview,

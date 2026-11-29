@@ -1,18 +1,107 @@
 {#- Lecturer Repos page (F5): the checklist, the CSV upload, and the class review table. -#}
 {% extends "base.html" %}
 {% block title %}Repos{% endblock %}
-{% block head %}{% if running %}<meta http-equiv="refresh" content="{{ refresh_sec }}">{% endif %}{% endblock %}
+{% block head %}{% if running %}<meta http-equiv="refresh" content="{{ refresh_sec }}">{% endif %}
+<style>
+  /* The checklist rows: on a phone Topic, File name, then Min, Max and Remove in one line. */
+  .item { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.5rem; align-items: end;
+          border: 1px solid #ddd; border-radius: 0.4rem; padding: 0.6rem; margin-bottom: 0.6rem; }
+  .item .number, .item .wide { grid-column: 1 / -1; }
+  .item label, .item input, .item button { margin: 0; min-width: 0; }
+  .adds button { margin: 0 0 0.4rem; padding: 0.35rem 0.7rem; }
+  @media (min-width: 768px) {
+    .item { grid-template-columns: 2fr 2fr 1fr 1fr auto; }
+    .item .number { grid-column: 1 / -1; }
+    .item .wide { grid-column: auto; }
+  }
+</style>{% endblock %}
 {% block content %}
 <h1>Repo review</h1>
 {% for error in errors %}<p class="error">{{ error }}</p>{% endfor %}
 
 <h2>Checklist</h2>
 {% if saved %}<p class="ok">Saved.</p>{% endif %}
-<p>One item per line: Topic: filename | min-max (size in KB).</p>
-<form method="post" action="/repos/checklist">
+<p id="text-help">One item per line: Topic: filename | min-max (size in KB).</p>
+{# The text box is what the server gets. With JavaScript it is hidden and filled from the rows. #}
+<form method="post" action="/repos/checklist" id="checklist-form">
   <textarea name="checklist" rows="8" style="width: 100%; box-sizing: border-box;">{{ checklist }}</textarea>
+  <div id="editor" hidden>
+    <div id="rows"></div>
+    <p class="adds">
+      <button type="button" id="add-item">Add item</button>
+      {% for item in quick %}
+      <button type="button" class="quick" data-topic="{{ item.topic }}" data-file="{{ item.filename }}" data-min="{{ '%g'|format(item.min_kb) }}" data-max="{{ '%g'|format(item.max_kb) }}">+ {{ item.filename }}</button>
+      {% endfor %}
+    </p>
+  </div>
   <button type="submit">Save</button>
 </form>
+{# One row. The fields have no name, so only the text box is sent. The patterns follow parse_checklist. #}
+<template id="row">
+  <div class="item">
+    <strong class="number"></strong>
+    <label class="wide">Topic <input type="text" data-field="topic" required pattern="[^:]+" title="Without a colon"></label>
+    <label class="wide">File name <input type="text" data-field="file" required pattern="[^\|]+" title="Without the | sign" dir="ltr"></label>
+    <label>Min KB <input type="text" data-field="min" inputmode="decimal" required pattern="\s*\d+(\.\d+)?\s*" title="A number, for example 3 or 2.5"></label>
+    <label>Max KB <input type="text" data-field="max" inputmode="decimal" required pattern="\s*\d+(\.\d+)?\s*" title="A number, for example 5 or 7.5"></label>
+    <button type="button" class="remove">Remove</button>
+  </div>
+</template>
+<script>
+(function () {
+  var form = document.getElementById("checklist-form"), box = form.elements.checklist;
+  var rows = document.getElementById("rows"), quick = form.querySelectorAll("button.quick");
+
+  // "Topic: file | min-max" to its four parts (first ":", last "|", then "-"), or null.
+  function split(line) {
+    var colon = line.indexOf(":"), bar = line.lastIndexOf("|");
+    var dash = line.indexOf("-", bar + 1);
+    if (colon < 0 || bar < colon || dash < 0) { return null; }
+    return {topic: line.slice(0, colon).trim(), file: line.slice(colon + 1, bar).trim(),
+            min: line.slice(bar + 1, dash).trim(), max: line.slice(dash + 1).trim()};
+  }
+  function value(row, field) { return row.querySelector('[data-field="' + field + '"]').value.trim(); }
+  function bare(file) { return file.trim().replace(/^\/+|\/+$/g, "").toLowerCase(); }
+  // Numbers the rows (row N is "Line N" in an error) and hides the quick buttons of listed files.
+  function refresh() {
+    var used = Array.from(rows.children, function (row, i) {
+      row.querySelector(".number").textContent = "Item " + (i + 1);
+      return bare(value(row, "file"));
+    });
+    quick.forEach(function (button) { button.hidden = used.indexOf(bare(button.dataset.file)) >= 0; });
+  }
+  function add(item) {
+    var row = document.getElementById("row").content.firstElementChild.cloneNode(true);
+    ["topic", "file", "min", "max"].forEach(function (field) {
+      row.querySelector('[data-field="' + field + '"]').value = item[field] || "";
+    });
+    row.querySelector(".remove").addEventListener("click", function () { row.remove(); refresh(); });
+    rows.appendChild(row);
+    refresh();
+    return row;
+  }
+
+  var items = box.value.split(/\r?\n/).filter(function (line) { return line.trim(); }).map(split);
+  if (items.indexOf(null) >= 0) { return; }  // A line cannot be split: keep the text box.
+  items.forEach(add);
+  refresh();
+  box.hidden = true;
+  document.getElementById("text-help").hidden = true;
+  document.getElementById("editor").hidden = false;
+  document.getElementById("add-item").addEventListener("click", function () {
+    add({}).querySelector("input").focus();
+  });
+  quick.forEach(function (button) {
+    button.addEventListener("click", function () { add(button.dataset); });
+  });
+  rows.addEventListener("input", refresh);
+  form.addEventListener("submit", function () {
+    box.value = Array.from(rows.children, function (row) {
+      return value(row, "topic") + ": " + value(row, "file") + " | " + value(row, "min") + "-" + value(row, "max");
+    }).join("\n");
+  });
+})();
+</script>
 
 <h2>Class review</h2>
 {% if running %}

@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+from app.repos import DEFAULT_CHECKLIST, parse_checklist
 from tests.test_repos import HEADER, LINK, NOON, FakeGitHub, FakeLlm, csv_row, make_csv
 
 REFRESH = '<meta http-equiv="refresh" content="20">'
@@ -161,6 +162,22 @@ def test_checklist_page_tc91(lecturer):
     reply = lecturer.post("/repos/checklist", data={"checklist": "wrong line"})
     assert reply.status_code == 400 and "Line 1 is not valid." in reply.text and "wrong line" in reply.text
     assert "Design: design.md | 1-2" in lecturer.get("/repos").text
+
+
+# The row editor is drawn by the page script; without it the text box still works.
+def test_checklist_editor_tc91(lecturer):
+    page = lecturer.get("/repos").text
+    assert '<textarea name="checklist"' in page and "required></textarea>" not in page
+    assert 'id="editor" hidden' in page and 'id="add-item"' in page
+    assert page.count('class="quick"') == 6
+    assert 'data-topic="SRS" data-file="SRS.md" data-min="3" data-max="5"' in page
+    assert r'pattern="[^\|]+"' in page
+
+
+def test_quick_add_is_the_default_list_tc91(lecturer):
+    page = lecturer.get("/repos").text
+    for item in parse_checklist(DEFAULT_CHECKLIST):
+        assert f'data-topic="{item["topic"]}" data-file="{item["filename"]}"' in page
 
 
 # TC-92 through the page: count first, nothing stored; names and emails never shown.
