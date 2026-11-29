@@ -29,6 +29,7 @@ from app.roster import RosterService
 from app.settings import Settings
 from app.summaries import HINT as TRANSCRIPT_HINT
 from app.summaries import SummaryService, summary_parts
+from app.summary_pdf import summary_pdf
 
 TEMPLATES = Path(__file__).parent / "templates"
 
@@ -530,6 +531,18 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
         except ValueError as error:
             return summary_page(request, 400, errors=[str(error)])
         return RedirectResponse("/summary", status_code=303)
+
+    @app.get("/summary/download", dependencies=guard)
+    def download_summary():
+        session = app.state.attendance.latest_session()
+        text = app.state.summaries.summary(session["id"]) if session else None
+        if text is None:
+            return Response("No summary yet.", status_code=404, media_type="text/plain; charset=utf-8")
+        return Response(
+            summary_pdf(text),
+            media_type="application/pdf",
+            headers={"Content-Disposition": f'attachment; filename="summary-{session["date"]}.pdf"'},
+        )
 
     # ---- Repo check for students (UC-11). No sign-in (D13). ----
 

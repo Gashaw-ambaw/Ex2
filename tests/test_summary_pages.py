@@ -172,13 +172,46 @@ def test_restart_tc75(app, lecturer, settings, llm, spawn):
     assert "Failed: upload again." in again.get("/summary").text
 
 
-# ---- Save as PDF through the browser print (UC-10 s7). TC-78 to TC-80 are retired. ----
+# ---- Download as a PDF file (UC-10 s7). ----
 
-BUTTON = '<button type="button" onclick="window.print()" class="noprint">Save as PDF</button>'
+DOWNLOAD = "/summary/download"
+BUTTON = f'<form method="get" action="{DOWNLOAD}"'
+HEBREW = "תקציר קצר.\n\nירושה\nמחלקה יורשת פעולות & <שדות>."
+
+
+# TC-78: the download needs the password.
+def test_download_needs_login_tc78(app, lecturer):
+    app.state.attendance.start_class()
+    upload(lecturer)
+    client = TestClient(app, base_url="https://testserver", follow_redirects=False)
+    reply = client.get(DOWNLOAD)
+    assert reply.status_code == 303 and reply.headers["location"] == "/login"
+    assert not reply.content.startswith(b"%PDF")
+
+
+# TC-79: no session or no summary: 404 with a short message.
+def test_download_without_summary_tc79(app, lecturer):
+    reply = lecturer.get(DOWNLOAD)
+    assert reply.status_code == 404 and reply.text == "No summary yet."
+    app.state.attendance.start_class()
+    reply = lecturer.get(DOWNLOAD)
+    assert reply.status_code == 404 and reply.text == "No summary yet."
+
+
+# TC-80: the file is a PDF with an ASCII file name.
+def test_download_content_tc80(app, lecturer, llm):
+    app.state.attendance.start_class()
+    llm.reply = HEBREW
+    upload(lecturer)
+    reply = lecturer.get(DOWNLOAD)
+    assert reply.status_code == 200
+    assert reply.headers["content-type"] == "application/pdf"
+    assert reply.headers["content-disposition"] == 'attachment; filename="summary-2026-11-28.pdf"'
+    assert reply.content.startswith(b"%PDF")
 
 
 # TC-81: the button shows only when a summary exists.
-def test_pdf_button_tc81(app, lecturer, spawn):
+def test_download_button_tc81(app, lecturer, spawn):
     app.state.attendance.start_class()
     assert BUTTON not in lecturer.get("/summary").text
     spawn.hold = True
@@ -186,26 +219,11 @@ def test_pdf_button_tc81(app, lecturer, spawn):
     assert BUTTON not in lecturer.get("/summary").text
 
 
-def test_pdf_button_shown_tc81(app, lecturer):
-    app.state.attendance.start_class()
-    upload(lecturer)
-    assert BUTTON in lecturer.get("/summary").text
-
-
-# TC-97: the print style hides the menu and the forms, so the PDF holds only the summary.
-def test_print_style_tc97(app, lecturer):
+def test_download_button_shown_tc81(app, lecturer):
     app.state.attendance.start_class()
     upload(lecturer)
     page = lecturer.get("/summary").text
-    assert "@media print" in page and "header, .noprint { display: none; }" in page
-    assert page.count('class="noprint"') >= 2  # The upload form and the button.
-
-
-# The old download route is gone.
-def test_txt_download_removed(app, lecturer):
-    app.state.attendance.start_class()
-    upload(lecturer)
-    assert lecturer.get("/summary/download").status_code == 404
+    assert BUTTON in page and "Download PDF" in page and "window.print" not in page
 
 
 def test_titles_on_the_page_tc82(app, lecturer, llm):
