@@ -1,6 +1,6 @@
 # Test Plan
 
-Status: draft (F1-F5). Date: 22/11/2026; F2-F3 added 26/11/2026; F4 and F5 added 28/11/2026. Read with `srs.md`, `use_cases.md` and `edd.md` (section 10). IDs follow D20.
+Status: draft (F1-F5). Date: 22/11/2026; F2-F3 added 26/11/2026; F4 and F5 added 28/11/2026; test results (section 5) 29/11/2026. Read with `srs.md`, `use_cases.md` and `edd.md` (section 10). IDs follow D20.
 B11 (srs.md) is covered for UC-00 to UC-13.
 
 ## 1. Strategy
@@ -199,3 +199,18 @@ TC-27 to TC-32 and TC-66 to TC-68 run with S4 (27/11); TC-38 ran in step 5.
 | UC-13 | 3b | Could (srs App. C), not built |
 
 73 of 73 flows of UC-00 to UC-13 are listed: 61 have a TC, 12 are Could (srs App. C), not built (D35).
+
+## 5. Test results (STD, D43)
+
+Automated: 521 tests pass (pytest, 29/11/2026). A comment in the tests names 69 of the 96 TCs. 27 TCs have no test that names them; covered by tests under other names or manual checks, not linked (TC-07 and TC-15 are NOT VERIFIED).
+
+Demo flows on the deployed app, from `test_log.md`. Pass covers only the part checked there.
+
+| TC and title | Requirement | Preconditions | Steps | Input data | Expected result | Result | Tester | Date |
+|---|---|---|---|---|---|---|---|---|
+| TC-43 F1 end to end | NFR-02, NFR-04 | 2 Android phones with Chrome, testers A and B, 2 Google accounts | Scan, Google sign-in once, confirm, tap; again with one tap; Close, Review, Export CSV | not recorded | Register once, one tap, review, export; 3-4 lecturer actions | Pass (4 actions, without the class photo); 5 with the class photo, above target (NFR-04) | Me | 26/11 |
+| TC-47, 49, 50, 52 Comments | FR-08, FR-09 | A laptop, a phone, a tablet | Send; send again at once; send spaces only; open Comments, Refresh now | A Hebrew comment; spaces only | "Sent"; "Wait a moment"; error on spaces; newest first | Pass | not recorded | 26/11 |
+| TC-65, 61, 59 Poll | FR-10, FR-11 | As for comments | Start a poll; answer; open /c again; Close | A poll with a correct option | Only the answer count while open; "You answered"; after Close votes and Correct or Wrong | Pass | not recorded | 26/11 |
+| TC-72, 80, 81 Summary | FR-12, NFR-11 | not recorded | Summarize; Download .txt | a real Hebrew lecture transcript (length not verified) | Summary stored in the same language; download button; correct file | Pass (judged by me) | Me | 28/11 |
+| TC-92, 93, 94 Class review | FR-14, FR-16, FR-17 | No GITHUB_TOKEN | CSV list; Run review; read the table | Hand-made CSV: 4 links, 1 invalid | Invalid listed; one row per repo with sizes and counts | Pass | Claude (built-in browser) pressed Run review | 28-29/11 |
+| TC-83 to 87 Student report | FR-13, FR-19, FR-20 | No GITHUB_TOKEN | Check a repo link; an invalid link; a missing repo; again within 60 s | Public Ex1 repos | Report with sizes, links, 3 remarks; error texts; "Wait a moment" | Pass | not recorded | 28/11 |

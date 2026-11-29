@@ -77,7 +77,7 @@ Also: a survey of existing tools for the tools report.
 | 24-26/11 | F1 end to end on real phones, S2 load check, rehearsal. | Step 1 done (24/11) |
 | 27/11 | F2, F3. | Built and live-checked 26/11 (`test_log.md`) |
 | 28/11 | F4 thin slice; S4 if F1 is stable. | S4 built 27/11, live check 28/11 (`test_log.md`); F4 built and live-checked 28/11, with the longer summary, the download and the titles (`test_log.md`) |
-| 29/11 | F5 thin slice, tools report, results, README. | F5 built and live-checked 28/11; tools report, results, README: planned |
+| 29/11 | F5 thin slice, tools report, results, README. | F5 built and live-checked 28/11; second F5 check, S3 partly, tools report, results, README quick start and test results (stp.md section 5) on 29/11 |
 | 30/11 | Final check and submission (by 23:59). | Planned |
 
 S3 was partly done on 29/11 (section 5). A rehearsal with 2-3 people is planned on 26/11; the in-class demo is on 8/12/2026.

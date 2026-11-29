@@ -46,3 +46,4 @@ Closed decisions only. Open items are in `project_plan.md`. Last updated: 29/11/
 | D40 | F4 summarizes for the latest session only. | KISS. Rejected: a session chooser. | Me, 28/11 |
 | D41 | F5 checklist is file names with a KB range set by the lecturer; the model writes 3 remarks, no ratings; the student sees class status counts. | Rejected: topic ratings (D13). | Me, 28/11 |
 | D42 | F5 reads GitHub without a token, one API request per repo plus the raw README; a token only for big classes. | Rejected: two API requests. | Me, 28/11 |
+| D43 | STD is merged into `stp.md` section 5 and `test_log.md`. | The data already exists; steps for all 96 TCs would be invented. Rejected: 3 columns on all 96 rows. | Me, 29/11 |

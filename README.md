@@ -51,7 +51,7 @@ Written in English, in Markdown.
 |---|---|
 | [Decisions](docs/decisions.md) | In progress |
 | [Project plan](docs/project_plan.md) | Draft |
-| [Tools report](docs/tools_report.md) | TBD |
+| [Tools report](docs/tools_report.md) | Draft |
 | [SOW](docs/sow.md) | Draft |
 | [SRS](docs/srs.md) | Draft |
 | [Use cases](docs/use_cases.md) | Draft |
@@ -64,4 +64,16 @@ Written in English, in Markdown.
 
 ## Quick start, usage, tests
 
-TBD (after implementation).
+Live: https://ex2-production.up.railway.app (the lecturer password comes from the owner).
+
+Local run (Python 3.13; Windows; on Linux or macOS use `.venv/bin`). Not tried on a fresh install.
+
+    python -m venv .venv
+    .venv/Scripts/pip install -r requirements-dev.txt
+    .venv/Scripts/uvicorn app.main:create_app --factory
+
+Environment variables (names only): `LECTURER_PASSWORD`, `SECRET_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BASE_URL`, `DB_PATH`; optional `LLM_API_KEY` (F4, F5) and `GITHUB_TOKEN` (F5). Set them before the run.
+
+Usage: the lecturer signs in at `/login`, uploads a roster on Roster (`sample_data/roster.csv`), then Class → Start class → Open attendance and shows the QR. Students scan it with a phone; comments, polls and "Check my repo" are at `/c`.
+
+Tests: `.venv/Scripts/python -m pytest -q` (521 pass, 29/11/2026). Synthetic data only (`sample_data/`).

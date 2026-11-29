@@ -1,6 +1,6 @@
 # Results
 
-Status: F1-F3 built and live-checked; the class photo count (S4), the lecture summary (F4) and the repo check (F5) built and live-checked with limits. Date: 28/11/2026.
+Status: F1-F3 built and live-checked; the class photo count (S4), the lecture summary (F4) and the repo check (F5) built and live-checked with limits; S3 partly checked. Date: 29/11/2026.
 MEASURED = seen in a real run; NOT VERIFIED = not checked. Every check with its date and setup: [test_log.md](test_log.md).
 
 ## Conclusion
@@ -16,7 +16,7 @@ Attendance (F1), comments (F2) and polls (F3) work end to end on real Android de
 | F4 Lecture summary (thin) | Met, with limits: one real 45-minute lecture, judged by me; needs a Zoom transcript. | `test_log.md`: F4 live check |
 | F5 Repo report (thin) | Met, with limits: 4 repos; remarks instead of ratings (D41); a remark can be wrong. | `test_log.md`: F5 live check |
 | Documents | [fill on 30/11] | |
-| Code, tests, quick start | 521 automated tests pass (MEASURED, pytest, 28/11). Quick start: [fill on 29/11]. | `tests/` |
+| Code, tests, quick start | 521 automated tests pass (MEASURED, pytest, 29/11). Quick start: README.md. | `tests/`, `README.md` |
 | Live demo | 8/12/2026, not yet | |
 
 ## Key results
