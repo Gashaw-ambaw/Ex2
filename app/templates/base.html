@@ -1,31 +1,55 @@
-{#- Shared frame of the pages: style, lecturer menu and the Log out button. -#}
+{#- Shared frame of the pages: stylesheet, lecturer menu and the Log out button. -#}
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Ex2{% endblock %}</title>
+  {# Pico.css, classless: it styles plain HTML. The version is pinned. #}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.classless.min.css">
   <style>
-    body { font-family: sans-serif; max-width: 52rem; margin: 1rem auto; padding: 0 1rem; }
-    header { display: flex; justify-content: space-between; align-items: center; }
-    table { border-collapse: collapse; }
-    td, th { border: 1px solid #ccc; padding: 0.25rem 0.5rem; text-align: left; }
-    .error { color: #b00020; }
-    .ok { color: #0a6b2b; }
-    button { padding: 0.5rem 1rem; }
-    tr.flagged { background: #fff3cd; }
+    :root { --pico-font-size: 106.25%; }
+    body > header, body > main { max-width: 52rem; margin: 0 auto; padding: 0.75rem 1rem; }
+    h1 { --pico-font-size: 1.7rem; }
+    h2 { --pico-font-size: 1.35rem; margin-top: 2rem; }
+    h3 { --pico-font-size: 1.15rem; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; border-bottom: 1px solid #ddd; }
+    header nav { order: 3; width: 100%; }
+    header nav ul { flex-wrap: wrap; gap: 0.4rem; margin: 0; padding: 0; }
+    header nav li { padding: 0; }
+    header nav li a { margin: 0; padding: 0.45rem 0.75rem; border: 1px solid #c9d4e0; border-radius: 0.4rem; }
+    header nav li[aria-current] a { background: var(--pico-primary-background); color: #fff; }
+    header form { margin: 0; }
+    header button[type="submit"] { width: auto; margin: 0; padding: 0.35rem 0.9rem; }
+    p.error, p.ok { padding: 0.6rem 0.8rem; border-radius: 0.4rem; border-inline-start: 0.3rem solid; }
+    .error { color: #8a0018; }
+    .ok { color: #0a5c25; }
+    p.error { background: #fdecee; }
+    p.ok { background: #e8f6ec; }
+    p.error:empty { display: none; }
+    table { display: block; overflow-x: auto; }
+    td, th { text-align: start; padding: 0.4rem 0.6rem; }
+    tr.flagged td { background: #fff3cd; }
+    td button[type="submit"] { width: auto; margin: 0 0 0.3rem; padding: 0.3rem 0.7rem; white-space: nowrap; }
+    td form { margin: 0; }
   </style>
   {% block head %}{% endblock %}
 </head>
 <body>
   <header>
     <strong>Ex2</strong>
-    {% if lecturer %}<nav><a href="/class">Class</a> | <a href="/class/review">Review</a> | <a href="/comments">Comments</a> | <a href="/polls">Polls</a> | <a href="/summary">Summary</a> | <a href="/repos">Repos</a> | <a href="/roster">Roster</a></nav>{% endif %}
-    {# Logout is a POST button on every lecturer page (EDD 6, D24). #}
     {% if lecturer %}
+    <nav><ul>
+      {% for href, label in [("/class", "Class"), ("/class/review", "Review"), ("/comments", "Comments"), ("/polls", "Polls"), ("/summary", "Summary"), ("/repos", "Repos"), ("/roster", "Roster")] %}
+      <li{% if request.url.path == href %} aria-current="page"{% endif %}><a href="{{ href }}">{{ label }}</a></li>
+      {% endfor %}
+    </ul></nav>
+    {# Logout is a POST button on every lecturer page (EDD 6, D24). #}
     <form method="post" action="/logout"><button type="submit">Log out</button></form>
     {% endif %}
   </header>
+  <main>
   {% block content %}{% endblock %}
+  </main>
 </body>
 </html>
