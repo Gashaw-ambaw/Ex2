@@ -282,7 +282,7 @@ flowchart TD
 4. For a transcript the system sends the text to a language model with a fixed format. For a recording it first extracts the audio, splits it, transcribes each part and joins them.
 5. The system stores the summary and deletes the uploaded file.
 6. The lecturer sees the summary: a short summary, chapters with timestamps, keywords, a "related to" line (from this transcript only), the date and the length.
-7. The lecturer reads the summary on the page and can download it as a .txt file.
+7. The lecturer reads the summary on the page and can download it as a PDF file.
 
 **Alternative flows**
 - 2a. Unsupported type or too large: the system shows an error and stores nothing.

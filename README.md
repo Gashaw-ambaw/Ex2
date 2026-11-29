@@ -76,4 +76,4 @@ Environment variables (names only): `LECTURER_PASSWORD`, `SECRET_KEY`, `GOOGLE_C
 
 Usage: the lecturer signs in at `/login`, uploads a roster on Roster (`sample_data/roster.csv`), then Class → Start class → Open attendance and shows the QR. Students scan it with a phone; comments, polls and "Check my repo" are at `/c`.
 
-Tests: `.venv/Scripts/python -m pytest -q` (521 pass, 29/11/2026). Synthetic data only (`sample_data/`).
+Tests: `.venv/Scripts/python -m pytest -q` (524 pass, 29/11/2026). Synthetic data only (`sample_data/`).

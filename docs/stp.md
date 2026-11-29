@@ -102,7 +102,7 @@ TC-27 to TC-32 and TC-66 to TC-68 run with S4 (27/11); TC-38 ran in step 5.
 | TC-77 | FR-12 | UC-10 s4 | unit | The model call (model, 4000 tokens, data apart from instructions), token log, refusal or cut-off or empty fails, key stripped |
 | TC-78 | FR-12, FR-17 | UC-10 s7 | API | The download needs the password |
 | TC-79 | FR-12 | UC-10 s7 | API | No session or no summary: 404 "No summary yet." |
-| TC-80 | FR-12, NFR-11 | UC-10 s7 | API | The file is the stored text (Hebrew too), UTF-8, ASCII name with the session date |
+| TC-80 | FR-12, NFR-11 | UC-10 s7 | API | The file is a PDF made from the stored summary; ASCII name with the session date |
 | TC-81 | FR-12 | UC-10 s6-s7 | API | The download button shows only when a summary exists |
 | TC-82 | FR-12 | UC-10 s6 | unit, API | A short line without end punctuation is shown as a title; the text stays escaped |
 | TC-83 | FR-13 | UC-11 1a | unit, API | Only an https://github.com/owner/repo link is accepted; else an error, nothing counted |
@@ -202,7 +202,7 @@ TC-27 to TC-32 and TC-66 to TC-68 run with S4 (27/11); TC-38 ran in step 5.
 
 ## 5. Test results (STD, D43)
 
-Automated: 521 tests pass (pytest, 29/11/2026). A comment in the tests names 69 of the 96 TCs. 27 TCs have no test that names them; covered by tests under other names or manual checks, not linked (TC-07 and TC-15 are NOT VERIFIED).
+Automated: 524 tests pass (pytest, 29/11/2026). A comment in the tests names 69 of the 96 TCs. 27 TCs have no test that names them; covered by tests under other names or manual checks, not linked (TC-07 and TC-15 are NOT VERIFIED).
 
 Demo flows on the deployed app, from `test_log.md`. Pass covers only the part checked there.
 

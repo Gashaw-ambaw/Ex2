@@ -16,7 +16,7 @@ Attendance (F1), comments (F2) and polls (F3) work end to end on real Android de
 | F4 Lecture summary (thin) | Met, with limits: a real Hebrew lecture transcript (length not verified), judged by me; needs a Zoom transcript. | `test_log.md`: F4 live check |
 | F5 Repo report (thin) | Met, with limits: 4 repos; remarks instead of ratings (D41); a remark can be wrong. | `test_log.md`: F5 live check |
 | Documents | [fill on 30/11] | |
-| Code, tests, quick start | 521 automated tests pass (MEASURED, pytest, 29/11). Quick start: README.md. | `tests/`, `README.md` |
+| Code, tests, quick start | 524 automated tests pass (MEASURED, pytest, 29/11). Quick start: README.md. | `tests/`, `README.md` |
 | Live demo | 8/12/2026, not yet | |
 
 ## Key results

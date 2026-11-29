@@ -210,6 +210,12 @@ Full-lecture check (29/11/2026). Setup: the deployed app; a real Hebrew lecture 
 - Judged by me: the summary is accurate (I read it against the lecture); the .txt download worked (I opened the file).
 - NOT VERIFIED: tokens and cost.
 
+F4 PDF check (29/11/2026). Setup: the deployed app.
+
+- "Save as PDF" (browser print) printed the whole page, buttons included: rejected.
+- [TC-81, TC-80] On a computer, "Download PDF" downloaded a PDF file; I opened it and the Hebrew was correct (me).
+- [TC-80] On a phone the download was fine (me).
+
 ## F5 live check (28/11/2026)
 
 Setup: the deployed app on Railway, no GITHUB_TOKEN; a hand-made CSV with synthetic emails and 4 public Ex1 repos (the owner's own and others'; none named here).
