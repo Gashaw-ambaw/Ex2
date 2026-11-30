@@ -262,6 +262,7 @@ Setup: the deployed app, in the real lecture hall, during class, lecturer signed
 - One person can use up the daily cap; F4 and F5 share the $5 monthly limit.
 - The Console usage page lags.
 - Not built: report download; sort, filter, export, stop and delete in the class table; checklist reset; a checklist editor in a table; student names or emails in the lecturer table (FR-14 says no emails; a later decision); model review of other files; opening outside links; xlsx lists or a second link column; several files with one name (the first path counts); other branches; very large file trees; escaping a closing readme tag; colour and layout work.
+- Not built: a summary of counts (files OK, missing, wrong size, links OK) at the top of the student report.
 
 ## F4 known limits
 - The download gives only the latest summary of the latest session.
