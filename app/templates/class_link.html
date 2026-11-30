@@ -1,11 +1,11 @@
 {#- Lecturer page with the fixed QR and the link to the student class page (comments, polls). -#}
 {% extends "base.html" %}
-{% block title %}Class link{% endblock %}
+{% block title %}קישור לכיתה{% endblock %}
 {% block content %}
 <style>#qr svg { width: min(65vh, 100%); height: auto; background: #fff; }</style>
-<h1>Class link</h1>
-<p>For comments and polls. This QR does not change.</p>
+<h1>קישור לכיתה</h1>
+<p>להערות ולסקרים. ה-QR הזה קבוע.</p>
 <div id="qr">{{ qr_svg | safe }}</div>  {# SVG made by our own server #}
-<p style="font-size: 1.5rem; overflow-wrap: anywhere;">{{ link }}</p>
-<p><a href="/class">Back to Class</a></p>
+<p style="font-size: 1.5rem; overflow-wrap: anywhere;"><bdi dir="ltr">{{ link }}</bdi></p>
+<p><a href="/class">חזרה לדף השיעור</a></p>
 {% endblock %}

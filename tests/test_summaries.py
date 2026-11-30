@@ -14,8 +14,8 @@ from app.settings import Settings
 from app.summaries import SummaryService, summary_parts, transcript_text
 
 SAMPLES = Path(__file__).parent.parent / "sample_data"
-BAD_FILE = "The file must be a VTT or txt transcript of at most 2 MB."
-EMPTY = "The transcript is empty or damaged."
+BAD_FILE = "יש להעלות תמלול VTT או txt בגודל של עד 2 MB."
+EMPTY = "התמלול ריק או פגום."
 VTT = b"WEBVTT\n\n1\n00:00:01.000 --> 00:00:02.000\nHello class.\n"
 
 
@@ -146,7 +146,7 @@ def test_second_upload_refused_tc74(db, clock, settings):
     service.start(session, "a.vtt", VTT)
     with pytest.raises(ValueError) as error:
         service.start(session, "a.vtt", VTT)
-    assert str(error.value) == "A summary is already running."
+    assert str(error.value) == "סיכום כבר בהכנה."
     assert job_count(db) == 1
 
 

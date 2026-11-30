@@ -154,7 +154,7 @@ def test_open_after_close_is_refused_tc45(service, db, clock, how):
 
 
 def test_closed_message_text():
-    assert CLOSED_MESSAGE == "Attendance already closed for this session"
+    assert CLOSED_MESSAGE == "הנוכחות למפגש הזה כבר נסגרה"
 
 
 def test_open_while_open_changes_nothing(service, db, clock):
@@ -272,7 +272,7 @@ def test_new_session_can_open_a_window_and_the_old_one_stays(service, db, clock)
 def test_new_session_is_refused_while_the_window_is_open(service, db):
     session = service.start_class()
     service.open_window(session["id"])
-    with pytest.raises(ValueError, match="Close attendance first"):
+    with pytest.raises(ValueError, match="יש לסגור קודם את הנוכחות"):
         service.new_session("Oops")
     assert rows(db, "SELECT COUNT(*) FROM class_sessions") == [(1,)]
 
@@ -310,7 +310,7 @@ def test_check_scan_refuses_an_older_window_tc12(service, clock, settings):
     service.open_window(session["id"])
     parts = scan_parts(service, session["id"])
     clock.set(NOON + timedelta(seconds=2 * settings.qr_rotate_sec))
-    with pytest.raises(ValueError, match="Scan again"):
+    with pytest.raises(ValueError, match="יש לסרוק שוב"):
         service.check_scan(*parts)
 
 
@@ -318,7 +318,7 @@ def test_check_scan_refuses_a_wrong_token(service):
     session = service.start_class()
     service.open_window(session["id"])
     s, w, _ = scan_parts(service, session["id"])
-    with pytest.raises(ValueError, match="Scan again"):
+    with pytest.raises(ValueError, match="יש לסרוק שוב"):
         service.check_scan(s, w, "0" * 16)
 
 
@@ -327,10 +327,10 @@ def test_check_scan_refuses_a_token_of_another_session_tc13(service, settings, c
     service.open_window(session["id"])
     _, w, _ = scan_parts(service, session["id"])
     other = QrTokens(settings.secret_key, settings.qr_rotate_sec, clock).make(session["id"] + 1, int(w))
-    with pytest.raises(ValueError, match="Scan again"):
+    with pytest.raises(ValueError, match="יש לסרוק שוב"):
         service.check_scan(str(session["id"]), w, other)
     # A session number that does not exist is also "scan again".
-    with pytest.raises(ValueError, match="Scan again"):
+    with pytest.raises(ValueError, match="יש לסרוק שוב"):
         service.check_scan(str(session["id"] + 1), w, other)
 
 
@@ -338,12 +338,12 @@ def test_check_scan_refuses_a_token_of_another_session_tc13(service, settings, c
 def test_check_scan_refuses_missing_or_bad_values(service, s, w, t):
     session = service.start_class()
     service.open_window(session["id"])
-    with pytest.raises(ValueError, match="Scan again"):
+    with pytest.raises(ValueError, match="יש לסרוק שוב"):
         service.check_scan(s, w, t)
 
 
 def test_check_scan_before_the_class_starts(service):
-    with pytest.raises(ValueError, match="Class has not started"):
+    with pytest.raises(ValueError, match="השיעור לא התחיל"):
         service.check_scan("1", "1", "abc")
 
 
@@ -353,7 +353,7 @@ def test_check_scan_after_close_tc08(service):
     service.open_window(session["id"])
     parts = scan_parts(service, session["id"])
     service.close_window(session["id"])
-    with pytest.raises(ValueError, match="Attendance is closed"):
+    with pytest.raises(ValueError, match="הנוכחות סגורה"):
         service.check_scan(*parts)
 
 
@@ -363,13 +363,13 @@ def test_check_scan_after_the_window_ends_tc09(service, clock):
     service.open_window(session["id"])
     parts = scan_parts(service, session["id"])
     clock.set(NOON + timedelta(seconds=300))
-    with pytest.raises(ValueError, match="Attendance is closed"):
+    with pytest.raises(ValueError, match="הנוכחות סגורה"):
         service.check_scan(*parts)
 
 
 def test_check_scan_when_the_window_was_never_opened(service):
     session = service.start_class()
-    with pytest.raises(ValueError, match="Attendance is closed"):
+    with pytest.raises(ValueError, match="הנוכחות סגורה"):
         service.check_scan(str(session["id"]), "1", "abc")
 
 
@@ -458,7 +458,7 @@ def test_mark_at_submit_sec_is_accepted_tc22(service, db, marking, clock, settin
 
 def test_mark_after_submit_sec_is_rejected_tc22(service, db, marking, clock, settings):
     clock.set(NOON + timedelta(seconds=settings.submit_sec + 1))
-    with pytest.raises(ValueError, match="Scan the QR again"):
+    with pytest.raises(ValueError, match="יש לסרוק שוב את ה-QR"):
         service.mark("dev-a", marking, HALL)
     assert marks(db) == []
 
@@ -484,7 +484,7 @@ def test_second_device_of_the_same_student_gets_the_earlier_time_tc23(service, d
 # TC-24: the window is closed.
 def test_mark_after_close_tc24(service, db, marking):
     service.close_window(marking.session_id)
-    with pytest.raises(ValueError, match="Attendance is closed; ask the lecturer"):
+    with pytest.raises(ValueError, match="הנוכחות סגורה. יש לפנות למרצה"):
         service.mark("dev-a", marking, HALL)
     assert marks(db) == []
 
@@ -493,7 +493,7 @@ def test_mark_after_the_window_ends_tc24(service, db, marking, clock, settings):
     # A ticket scanned late in the window: the tap comes after the window ended.
     late = ScanTicket(marking.session_id, int(NOON.timestamp()) + settings.att_window_sec - 5)
     clock.set(NOON + timedelta(seconds=settings.att_window_sec + 1))
-    with pytest.raises(ValueError, match="Attendance is closed; ask the lecturer"):
+    with pytest.raises(ValueError, match="הנוכחות סגורה. יש לפנות למרצה"):
         service.mark("dev-a", late, HALL)
     assert marks(db) == []
 
@@ -537,7 +537,7 @@ def test_distance_m_known_value():
 
 
 def test_an_unlinked_device_cannot_mark(service, db, marking):
-    with pytest.raises(ValueError, match="Scan the QR in class first"):
+    with pytest.raises(ValueError, match="יש לסרוק קודם את ה-QR בכיתה"):
         service.mark("dev-unknown", marking, HALL)
     assert marks(db) == []
 
@@ -585,7 +585,7 @@ def test_add_manual_records_a_manual_mark_tc35(service, db, marking):
 
 def test_add_manual_for_a_marked_student_says_so_tc37(service, db, marking):
     service.mark("dev-a", marking, HALL)
-    with pytest.raises(ValueError, match="Already marked at 14:00"):
+    with pytest.raises(ValueError, match="הנוכחות כבר סומנה בשעה 14:00"):
         service.add_manual(marking.session_id, 1)
     assert len(marks(db)) == 1
 

@@ -1,6 +1,6 @@
 {#- Shared frame of the pages: stylesheet, lecturer menu and the Log out button. -#}
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="he" dir="rtl" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -66,12 +66,12 @@
     <strong>Ex2</strong>
     {% if lecturer %}
     <nav><ul>
-      {% for href, label in [("/class", "Class"), ("/class/review", "Review"), ("/comments", "Comments"), ("/polls", "Polls"), ("/summary", "Summary"), ("/repos", "Repos"), ("/roster", "Roster")] %}
+      {% for href, label in [("/class", "שיעור"), ("/class/review", "נוכחות"), ("/comments", "הערות"), ("/polls", "סקרים"), ("/summary", "סיכום"), ("/repos", "בדיקת מאגרים"), ("/roster", "רשימת סטודנטים")] %}
       <li{% if request.url.path == href %} aria-current="page"{% endif %}><a href="{{ href }}">{{ label }}</a></li>
       {% endfor %}
     </ul></nav>
     {# Logout is a POST button on every lecturer page (EDD 6, D24). #}
-    <form method="post" action="/logout"><button type="submit" class="secondary">Log out</button></form>
+    <form method="post" action="/logout"><button type="submit" class="secondary">יציאה</button></form>
     {% endif %}
   </header>
   <main>

@@ -1,13 +1,13 @@
 {#- Preview of the uploaded roster. The lecturer removes rows and confirms. -#}
 {% extends "base.html" %}
-{% block title %}Roster preview{% endblock %}
+{% block title %}תצוגה מקדימה{% endblock %}
 {% block content %}
-<h1>Roster preview</h1>
-<p>{{ rows|length }} rows in the file. Untick rows that are not students (for example staff), then confirm.</p>
+<h1>תצוגה מקדימה של הרשימה</h1>
+<p>שורות בקובץ: {{ rows|length }}. יש לבטל את הסימון בשורות שאינן של סטודנטים (למשל סגל), ואז לאשר.</p>
 {# The rows travel in this form, so the server keeps no state between preview and confirm. #}
 <form method="post" action="/roster/confirm">
   <table>
-    <tr><th>Keep</th><th>First name</th><th>Last name</th><th>Email</th></tr>
+    <tr><th>לשמור</th><th>שם פרטי</th><th>שם משפחה</th><th>מייל</th></tr>
     {% for row in rows %}
     <tr>
       <td>
@@ -22,7 +22,7 @@
     </tr>
     {% endfor %}
   </table>
-  <p><button type="submit">Confirm and save</button></p>
+  <p><button type="submit">אישור ושמירה</button></p>
 </form>
-<p><a href="/roster">Cancel</a></p>
+<p><a href="/roster">ביטול</a></p>
 {% endblock %}

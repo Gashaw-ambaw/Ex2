@@ -9,7 +9,7 @@ from app.repos import DEFAULT_CHECKLIST, parse_checklist
 from tests.test_repos import HEADER, LINK, NOON, FakeGitHub, FakeLlm, csv_row, make_csv
 
 REFRESH = '<meta http-equiv="refresh" content="20">'
-CHECK_LINK = '<form method="get" action="/check"><button type="submit">Check my repo</button></form>'
+CHECK_LINK = "<form method=\"get\" action=\"/check\"><button type=\"submit\">בדיקת המאגר שלי</button></form>"
 
 
 class Spawn:
@@ -75,7 +75,7 @@ def count(app, table):
 def test_check_page_tc90(student):
     reply = student.get("/check")
     assert reply.status_code == 200
-    assert "Check my repo" in reply.text and 'action="/check"' in reply.text
+    assert "בדיקת המאגר שלי" in reply.text and 'action="/check"' in reply.text
     assert "anon" in reply.cookies and "/logout" not in reply.text
 
 
@@ -87,12 +87,12 @@ def test_report_tc90(app, student, llm):
     assert reply.status_code == 200
     page = reply.text
     for text in (
-        "Report: some-user/repo-a", "Checked by code: files", "Checked by code: links in the README",
-        "Written by a model, may be wrong", "Remark &lt;one&gt;.",
-        "Problem and scope (README.md): ok, 3.9 KB, expected 3-5 KB.",
-        "SRS (SRS.md): too short, 2.0 KB, expected 3-5 KB.",
-        "Algorithm description (algorithm.md): missing, expected 3-5 KB.",
-        "docs/SRS.md: ok", "No class comparison yet.",
+        "דוח: <span dir=\"ltr\">some-user/repo-a</span>", "נבדק בקוד: קבצים", "נבדק בקוד: קישורים ב-README",
+        "נכתב על ידי מודל, ייתכנו טעויות", "Remark &lt;one&gt;.",
+        "Problem and scope (README.md): תקין, 3.9 KB, נדרש 3-5 KB.",
+        "SRS (SRS.md): קצר מדי, 2.0 KB, נדרש 3-5 KB.",
+        "Algorithm description (algorithm.md): חסר, נדרש 3-5 KB.",
+        "docs/SRS.md</bdi>: תקין", "עדיין אין השוואה לכיתה.",
     ):
         assert text in page, text
     assert count(app, "f5_reports") == 1 and count(app, "repo_results") == 0
@@ -101,12 +101,12 @@ def test_report_tc90(app, student, llm):
 def test_report_with_class_counts_tc89(app, student, lecturer):
     app.state.repos.start_class_review([LINK])
     page = check(student).text
-    assert "Class: 1 ok (1 repo)." in page and "No class comparison yet." not in page
+    assert "בכיתה: תקין: 1 (מאגרים: 1)." in page and "עדיין אין השוואה לכיתה." not in page
 
 
 @pytest.mark.parametrize("url, text", [
-    ("https://gitlab.com/a/b", "The link is not valid. Use: https://github.com/owner/repo"),
-    ("", "The link is not valid."),
+    ("https://gitlab.com/a/b", "הקישור אינו תקין. המבנה: \u2066https://github.com/owner/repo\u2069"),
+    ("", "הקישור אינו תקין."),
 ], ids=["gitlab", "empty"])
 def test_bad_link_page_tc83(student, url, text):
     reply = check(student, url)
@@ -117,22 +117,22 @@ def test_wait_page_tc84(student):
     student.get("/check")
     check(student)
     reply = check(student)
-    assert reply.status_code == 400 and "Wait a moment" in reply.text and LINK in reply.text
+    assert reply.status_code == 400 and "יש להמתין רגע" in reply.text and LINK in reply.text
 
 
 def test_private_and_limit_pages_tc85(app, student, github):
     page = check(student, "https://github.com/u/secret").text
-    assert "The repo is private or not found." in page and "Checked by code" not in page
+    assert "המאגר פרטי או לא נמצא." in page and "נבדק בקוד" not in page
     app.state.clock.set(NOON.replace(minute=5))
     github.limited.add("some-user/repo-a")
     reply = check(student)
-    assert reply.status_code == 400 and "Try again in about an hour." in reply.text
+    assert reply.status_code == 400 and "יש לנסות שוב בעוד כשעה." in reply.text
 
 
 def test_model_off_page_tc88(student, llm):
     llm.error = RuntimeError("down")
     page = check(student).text
-    assert "Model check not available." in page and "Checked by code: files" in page
+    assert "בדיקת המודל אינה זמינה." in page and "נבדק בקוד: קבצים" in page
 
 
 # TC-94: the lecturer pages need the password.
@@ -150,17 +150,17 @@ def test_needs_login_tc94(app, student):
 
 def test_page_and_menu_tc94(lecturer):
     page = lecturer.get("/repos").text
-    assert '<a href="/repos">Repos</a>' in page and "SRS: SRS.md | 3-5" in page
-    assert "No class review yet." in page and REFRESH not in page
+    assert "<a href=\"/repos\">בדיקת מאגרים</a>" in page and "SRS: SRS.md | 3-5" in page
+    assert "עדיין אין בדיקה כיתתית." in page and REFRESH not in page
 
 
 def test_checklist_page_tc91(lecturer):
     reply = lecturer.post("/repos/checklist", data={"checklist": "Design: design.md | 1-2"})
     assert reply.status_code == 303 and reply.headers["location"] == "/repos?saved=1"
     page = lecturer.get(reply.headers["location"]).text
-    assert "Saved." in page and "Design: design.md | 1-2" in page
+    assert "נשמר." in page and "Design: design.md | 1-2" in page
     reply = lecturer.post("/repos/checklist", data={"checklist": "wrong line"})
-    assert reply.status_code == 400 and "Line 1 is not valid." in reply.text and "wrong line" in reply.text
+    assert reply.status_code == 400 and "שורה 1 אינה תקינה." in reply.text and "wrong line" in reply.text
     assert "Design: design.md | 1-2" in lecturer.get("/repos").text
 
 
@@ -184,20 +184,20 @@ def test_quick_add_is_the_default_list_tc91(lecturer):
 def test_upload_preview_tc92(app, lecturer):
     data = make_csv([csv_row(LINK), csv_row("https://gitlab.com/u/c"), csv_row(LINK)])
     page = upload(lecturer, data).text
-    assert "1 link, 1 invalid." in page and "https://gitlab.com/u/c" in page
-    assert f'<input type="hidden" name="link" value="{LINK}">' in page and "Run review" in page
+    assert "קישורים: 1, לא תקינים: 1." in page and "https://gitlab.com/u/c" in page
+    assert f'<input type="hidden" name="link" value="{LINK}">' in page and "הרצת בדיקה" in page
     assert "example.com" not in page and count(app, "jobs") == 0 and count(app, "repo_results") == 0
 
 
 def test_upload_errors_tc92(app, lecturer):
     for data, text in [
-        (b"\xff\xfe\x00", "The file must be a CSV file of at most 1 MB."),
-        (make_csv([], HEADER), "No GitHub link column found."),
+        (b"\xff\xfe\x00", "יש להעלות קובץ CSV בגודל של עד 1 MB."),
+        (make_csv([], HEADER), "לא נמצאה עמודת קישורים ל-GitHub."),
     ]:
         reply = upload(lecturer, data)
         assert reply.status_code == 400 and text in reply.text
     reply = lecturer.post("/repos/upload")
-    assert reply.status_code == 400 and "Choose a CSV file." in reply.text
+    assert reply.status_code == 400 and "יש לבחור קובץ CSV." in reply.text
     assert count(app, "jobs") == 0
 
 
@@ -207,9 +207,9 @@ def test_run_and_table_tc94(lecturer, llm):
     reply = lecturer.post("/repos/run", data={"link": [LINK, "https://github.com/u/secret"]})
     assert reply.status_code == 303 and reply.headers["location"] == "/repos"
     page = lecturer.get("/repos").text
-    for text in ("some-user/repo-a", "u/secret", "private or not found", "<td>ok (3.9 KB)</td>",
-                 "<td>too short (2.0 KB)</td>", "<td>missing</td>",
-                 "Remark &lt;one&gt;.", "1 ok (1 repo)", "Written by a model, may be wrong"):
+    for text in ("some-user/repo-a", "u/secret", "פרטי או לא נמצא", "<td>תקין (3.9 KB)</td>",
+                 "<td>קצר מדי (2.0 KB)</td>", "<td>חסר</td>",
+                 "Remark &lt;one&gt;.", "תקין: 1 (מאגרים: 1)", "נכתב על ידי מודל, ייתכנו טעויות"):
         assert text in page, text
     assert REFRESH not in page
 
@@ -218,9 +218,9 @@ def test_running_page_tc94(app, lecturer, spawn):
     spawn.hold = True
     lecturer.post("/repos/run", data={"link": LINK})
     page = lecturer.get("/repos").text
-    assert "Reviewing: 0 of 0." in page and REFRESH in page and 'action="/repos/upload"' not in page
+    assert "בבדיקה: 0 מתוך 0." in page and REFRESH in page and 'action="/repos/upload"' not in page
     reply = lecturer.post("/repos/run", data={"link": LINK})
-    assert reply.status_code == 400 and "A class review is already running." in reply.text
+    assert reply.status_code == 400 and "בדיקה כיתתית כבר רצה." in reply.text
 
 
 def test_failed_run_tc94(app, lecturer, github):
@@ -230,12 +230,12 @@ def test_failed_run_tc94(app, lecturer, github):
     github.tree = broken
     lecturer.post("/repos/run", data={"link": LINK})
     page = lecturer.get("/repos").text
-    assert "Failed: run again." in page and "secret detail" not in page
+    assert "הפעולה נכשלה. יש להריץ שוב." in page and "secret detail" not in page
 
 
 def test_run_without_links_tc94(lecturer):
     reply = lecturer.post("/repos/run")
-    assert reply.status_code == 400 and "No links. Upload the file again." in reply.text
+    assert reply.status_code == 400 and "אין קישורים. יש להעלות את הקובץ שוב." in reply.text
 
 
 # TC-94: /c shows the button, with and without a class.
@@ -252,11 +252,11 @@ ONCE = 'document.querySelectorAll("form[data-once]")'
 def test_check_form_sent_once_tc96(student):
     for page in (student.get("/check").text, check(student).text):
         assert '<form method="post" action="/check" data-once>' in page
-        assert '<p class="wait" hidden>Checking... this can take up to a minute.</p>' in page
+        assert "<p class=\"wait\" hidden>הבדיקה רצה. זה יכול להימשך עד דקה.</p>" in page
         assert ONCE in page and "button.disabled = true" in page and '"pageshow"' in page
 
 
 def test_run_form_sent_once_tc96(lecturer):
     page = upload(lecturer, make_csv([csv_row(LINK)])).text
     assert '<form method="post" action="/repos/run" data-once>' in page
-    assert '<p class="wait" hidden>Starting the review...</p>' in page and ONCE in page
+    assert "<p class=\"wait\" hidden>הבדיקה מתחילה...</p>" in page and ONCE in page

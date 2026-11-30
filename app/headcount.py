@@ -6,8 +6,8 @@ from contextlib import closing
 import cv2
 import numpy as np
 
-BAD_PHOTO = "The photo must be an image of at most {} MB."
-FAILED = "Counting failed. No count was stored."
+BAD_PHOTO = "יש להעלות תמונה בגודל של עד {} MB."
+FAILED = "הספירה נכשלה. לא נשמרה ספירה."
 
 
 def count_gap(marks, count, tolerance_pct):

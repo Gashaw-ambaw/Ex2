@@ -32,11 +32,11 @@ class StudentIdentity:
             token = await self._google.authorize_access_token(request)
         except OAuthError:
             # The student cancelled, or Google refused.
-            raise ValueError("Google sign-in was cancelled or failed.") from None
+            raise ValueError("ההתחברות עם Google בוטלה או נכשלה.") from None
         info = (token or {}).get("userinfo") or {}
         email = (info.get("email") or "").strip().lower()
         if not email or info.get("email_verified") is not True:
-            raise ValueError("Your Google email is not verified.")
+            raise ValueError("המייל בחשבון Google אינו מאומת.")
         return email
 
     def confirm_registration(self, device_id, email):

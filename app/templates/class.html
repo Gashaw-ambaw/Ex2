@@ -1,71 +1,71 @@
 {#- Lecturer Class page: class location, Start class, open and close attendance, class photo, class link. -#}
 {% extends "base.html" %}
-{% block title %}Class{% endblock %}
+{% block title %}שיעור{% endblock %}
 {% block content %}
-<h1>Class</h1>
+<h1>שיעור</h1>
 {% for error in errors %}<p class="error">{{ error }}</p>{% endfor %}
 
-<h2>Today</h2>
+<h2>היום</h2>
 {% if not session %}
-<p>Class has not started.</p>
-<form method="post" action="/class/start"><button type="submit">Start class</button></form>
+<p>השיעור לא התחיל.</p>
+<form method="post" action="/class/start"><button type="submit">התחלת שיעור</button></form>
 {% else %}
-<p>Class started: {{ session["date"] }}{% if session["name"] %}, session: {{ session["name"] }}{% endif %}.</p>
+<p>השיעור התחיל: {{ session["date"] }}{% if session["name"] %}, מפגש: {{ session["name"] }}{% endif %}.</p>
 {% if state.open %}
-<p class="ok">Attendance is open ({{ state.seconds_left }} s left). Marks: <strong>{{ state.marks }}</strong>.</p>
-<p><a href="/class/qr">Show the QR</a></p>
-<form method="post" action="/class/close"><button type="submit">Close attendance</button></form>
+<p class="ok">הנוכחות פתוחה (נותרו {{ state.seconds_left }} שניות). סימונים: <strong>{{ state.marks }}</strong>.</p>
+<p><a href="/class/qr">הצגת ה-QR</a></p>
+<form method="post" action="/class/close"><button type="submit">סגירת נוכחות</button></form>
 {% elif session["window_opened_at"] %}
-<p>Attendance is closed. Marks: <strong>{{ state.marks }}</strong>. Flags: <strong>{{ state.flags }}</strong>.</p>
+<p>הנוכחות סגורה. סימונים: <strong>{{ state.marks }}</strong>. דגלים: <strong>{{ state.flags }}</strong>.</p>
 {% endif %}
 {# Shown in every state: on a closed window it answers with the closed message (D31). #}
-<form method="post" action="/class/open" style="display: inline;"><button type="submit">Open attendance</button></form>
+<form method="post" action="/class/open" style="display: inline;"><button type="submit">פתיחת נוכחות</button></form>
 {# The fixed QR for comments and polls. A GET form only opens a page. #}
-<form method="get" action="/class/link" style="display: inline;"><button type="submit" class="secondary">Class link</button></form>
+<form method="get" action="/class/link" style="display: inline;"><button type="submit" class="secondary">קישור לכיתה</button></form>
 {% endif %}
 
 {# UC-04: after the window is closed. The photo is counted and not saved. #}
 {% if session and session["window_opened_at"] and not state.open %}
-<h2>Class photo</h2>
+<h2>תמונת הכיתה</h2>
 <form method="post" action="/class/photo" enctype="multipart/form-data" class="pair">
   <input type="file" name="photo" accept="image/*" required>
-  <button type="submit">Count people</button>
+  <button type="submit">ספירת אנשים</button>
 </form>
-<p>The photo is used only for counting and is not saved.</p>
+<p>התמונה משמשת לספירה בלבד ואינה נשמרת.</p>
 {% endif %}
 
-<h2>Class location</h2>
+<h2>מיקום הכיתה</h2>
 {% if location %}
-<p>Set: {{ location[0] }}, {{ location[1] }}</p>
+<p>מוגדר: <bdi dir="ltr">{{ location[0] }}, {{ location[1] }}</bdi></p>
 {% else %}
-<p class="error">No class location set: the location check is skipped.</p>
+<p class="error">לא הוגדר מיקום לכיתה: בדיקת המיקום מדולגת.</p>
 {% endif %}
 {# One field. The button fills it from the browser location; then press Save. #}
 <form method="post" action="/class/location" class="pair">
-  <input type="text" id="location" name="location" placeholder="lat, lon" size="24" required>
-  <button type="button" id="here" class="secondary">Use my current location</button>
-  <button type="submit" class="secondary">Save location</button>
+  <input type="text" id="location" name="location" placeholder="lat, lon" dir="ltr" size="24" required>
+  <button type="button" id="here" class="secondary">שימוש במיקום הנוכחי</button>
+  <button type="submit" class="secondary">שמירת מיקום</button>
 </form>
 <p id="here-status"></p>
 
 {# UC-01 1b: when the window was used and is over, a new session can start (the old one and its marks stay). #}
 {% if session and session["window_opened_at"] and not state.open %}
-<h2>New session</h2>
+<h2>מפגש חדש</h2>
 <form method="post" action="/class/new">
-  <input type="text" name="name" placeholder="Name (optional), for example Tutorial" size="32">
-  <button type="submit" class="secondary">Start a new session</button>
+  <input type="text" name="name" placeholder="שם (לא חובה), למשל תרגול" size="32">
+  <button type="submit" class="secondary">התחלת מפגש חדש</button>
 </form>
 {% endif %}
 
 <script>
   document.getElementById("here").addEventListener("click", function () {
     var status = document.getElementById("here-status");
-    if (!navigator.geolocation) { status.textContent = "This browser has no location."; return; }
-    status.textContent = "Asking the browser for the location...";
+    if (!navigator.geolocation) { status.textContent = "הדפדפן הזה לא תומך במיקום."; return; }
+    status.textContent = "בקשת המיקום מהדפדפן...";
     navigator.geolocation.getCurrentPosition(function (p) {
       document.getElementById("location").value = p.coords.latitude.toFixed(6) + ", " + p.coords.longitude.toFixed(6);
-      status.textContent = "Location filled in. Press Save location.";
-    }, function (e) { status.textContent = "Location not available: " + e.message; });
+      status.textContent = "המיקום מולא. יש ללחוץ על שמירת מיקום.";
+    }, function (e) { status.textContent = "המיקום אינו זמין: " + e.message; });
   });
 </script>
 {% endblock %}

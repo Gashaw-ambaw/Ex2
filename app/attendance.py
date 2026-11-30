@@ -10,7 +10,7 @@ from datetime import datetime
 from app.clock import ISRAEL
 
 # D31: shown when "Open attendance" is used on a session whose window was already open.
-CLOSED_MESSAGE = "Attendance already closed for this session"
+CLOSED_MESSAGE = "הנוכחות למפגש הזה כבר נסגרה"
 
 
 @dataclass(frozen=True)
@@ -24,7 +24,7 @@ class ScanTicket:
 FLAG_KINDS = ("new_device", "relinked", "device_reuse", "location")
 
 # UC-03 5b: the same text for a scan and a tap on a closed window.
-ATTENDANCE_CLOSED = "Attendance is closed; ask the lecturer."
+ATTENDANCE_CLOSED = "הנוכחות סגורה. יש לפנות למרצה."
 
 
 @dataclass(frozen=True)
@@ -54,13 +54,13 @@ def parse_location(text):
     """Read "lat, lon" (decimal, as copied from Google Maps). Raises ValueError if it is not that."""
     parts = (text or "").split(",")
     if len(parts) != 2:
-        raise ValueError('Write the location as "lat, lon", for example 32.0853, 34.7818.')
+        raise ValueError('יש לכתוב את המיקום כ-"lat, lon", למשל \u206632.0853, 34.7818\u2069.')
     try:
         lat, lon = float(parts[0]), float(parts[1])
     except ValueError:
-        raise ValueError('Write the location as "lat, lon", for example 32.0853, 34.7818.') from None
+        raise ValueError('יש לכתוב את המיקום כ-"lat, lon", למשל \u206632.0853, 34.7818\u2069.') from None
     if not (math.isfinite(lat) and math.isfinite(lon)):
-        raise ValueError('Write the location as "lat, lon", for example 32.0853, 34.7818.')
+        raise ValueError('יש לכתוב את המיקום כ-"lat, lon", למשל \u206632.0853, 34.7818\u2069.')
     return lat, lon
 
 
@@ -109,7 +109,7 @@ class AttendanceService:
                 "SELECT * FROM class_sessions WHERE date = ? ORDER BY id DESC LIMIT 1", (today,)
             ).fetchone()
             if latest is not None and self._is_open(latest, self._clock.now()):
-                raise ValueError("Close attendance first.")
+                raise ValueError("יש לסגור קודם את הנוכחות.")
             conn.execute("INSERT INTO class_sessions (date, name) VALUES (?, ?)", (today, name))
             row = conn.execute("SELECT * FROM class_sessions WHERE id = last_insert_rowid()").fetchone()
             conn.commit()
@@ -118,7 +118,7 @@ class AttendanceService:
     def _session(self, conn, session_id):
         row = conn.execute("SELECT * FROM class_sessions WHERE id = ?", (session_id,)).fetchone()
         if row is None:
-            raise ValueError("Unknown session")
+            raise ValueError("מפגש לא מוכר")
         return row
 
     # ---- The class location (D28) ----
@@ -131,7 +131,7 @@ class AttendanceService:
     def set_class_location(self, lat, lon):
         # Written so that nan also fails (every comparison with nan is False).
         if not (-90 <= lat <= 90 and -180 <= lon <= 180):
-            raise ValueError("Latitude must be between -90 and 90, and longitude between -180 and 180.")
+            raise ValueError("קו הרוחב צריך להיות בין \u2066-90\u2069 ל-90, וקו האורך בין \u2066-180\u2069 ל-180.")
         with closing(self._db.connect()) as conn, conn:
             conn.execute(
                 "INSERT INTO class_location (id, lat, lon, updated_at) VALUES (1, ?, ?, ?) "
@@ -198,20 +198,20 @@ class AttendanceService:
     def check_scan(self, s, w, t):
         """UC-03 steps 1-2: is this a live QR of an open window? Values come from the address, so they are text."""
         if self.session_for_today() is None:
-            raise ValueError("Class has not started.")
+            raise ValueError("השיעור לא התחיל.")
         try:
             session_id, window = int(s), int(w)
         except (TypeError, ValueError):
-            raise ValueError("Scan again.") from None
+            raise ValueError("יש לסרוק שוב.") from None
         with closing(self._db.connect()) as conn:
             row = conn.execute("SELECT * FROM class_sessions WHERE id = ?", (session_id,)).fetchone()
         if row is None:
-            raise ValueError("Scan again.")
+            raise ValueError("יש לסרוק שוב.")
         # The closed check comes first: after Close, a live scan must hear "closed", not "scan again".
         if not self._is_open(row, self._clock.now()):
             raise ValueError(ATTENDANCE_CLOSED)
         if not self._qr.verify(session_id, window, t):
-            raise ValueError("Scan again.")
+            raise ValueError("יש לסרוק שוב.")
         return ScanTicket(session_id, int(self._clock.now().timestamp()))
 
     def ticket_is_fresh(self, scanned_at):
@@ -221,7 +221,7 @@ class AttendanceService:
     def add_flags(self, session_id, roster_id, device_id, kinds):
         # Warnings for the lecturer only (D16). They never block anyone.
         if any(kind not in FLAG_KINDS for kind in kinds):
-            raise ValueError("Unknown flag kind.")
+            raise ValueError("סוג דגל לא מוכר.")
         with closing(self._db.connect()) as conn, conn:
             self._insert_flags(conn, session_id, roster_id, device_id, kinds)
 
@@ -236,7 +236,7 @@ class AttendanceService:
         """UC-03 steps 5-6. location is (lat, lon), or None when the browser did not send one.
         Raises ValueError with the text for the student; otherwise returns a MarkResult."""
         if not self.ticket_is_fresh(ticket.scanned_at):
-            raise ValueError("Scan the QR again.")
+            raise ValueError("יש לסרוק שוב את ה-QR.")
         with closing(self._db.connect()) as conn:
             conn.execute("BEGIN IMMEDIATE")  # one writer at a time: two taps cannot both insert
             session = self._session(conn, ticket.session_id)
@@ -248,7 +248,7 @@ class AttendanceService:
                 (device_id or "",),
             ).fetchone()
             if student is None:
-                raise ValueError("Scan the QR in class first.")
+                raise ValueError("יש לסרוק קודם את ה-QR בכיתה.")
             roster_id = student["id"]
             earlier = conn.execute(
                 "SELECT marked_at FROM marks WHERE session_id = ? AND roster_id = ?", (ticket.session_id, roster_id)
@@ -347,7 +347,7 @@ class AttendanceService:
 
     def set_status(self, mark_id, status):
         if status not in ("normal", "unverified"):
-            raise ValueError("Unknown status.")
+            raise ValueError("מצב לא מוכר.")
         with closing(self._db.connect()) as conn, conn:
             conn.execute("UPDATE marks SET status = ? WHERE id = ?", (status, mark_id))
 
@@ -356,12 +356,12 @@ class AttendanceService:
             conn.execute("BEGIN IMMEDIATE")
             self._session(conn, session_id)
             if conn.execute("SELECT 1 FROM roster_entries WHERE id = ?", (roster_id,)).fetchone() is None:
-                raise ValueError("No such roster entry.")
+                raise ValueError("הרשומה לא נמצאה ברשימה.")
             earlier = conn.execute(
                 "SELECT marked_at FROM marks WHERE session_id = ? AND roster_id = ?", (session_id, roster_id)
             ).fetchone()
             if earlier is not None:
-                raise ValueError(f"Already marked at {self._israel_hhmm(earlier['marked_at'])}.")
+                raise ValueError(f"הנוכחות כבר סומנה בשעה {self._israel_hhmm(earlier['marked_at'])}.")
             conn.execute(
                 "INSERT INTO marks (session_id, roster_id, marked_at, source) VALUES (?, ?, ?, 'manual')",
                 (session_id, roster_id, self._clock.now_iso()),

@@ -18,6 +18,7 @@ from app.github import GitHubClient
 from app.google import make_oauth
 from app.headcount import HeadCountService
 from app.identity import StudentIdentity
+from app.labels import label
 from app.jobs import JobRunner
 from app.lecturer import LecturerAccess
 from app.llm import LlmGateway
@@ -69,6 +70,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
         db, clock, settings, app.state.jobs, llm, github or GitHubClient(settings.github_token)
     )
     templates = Jinja2Templates(directory=str(TEMPLATES))
+    templates.env.filters["label"] = label  # Hebrew labels of the stored words (NFR-11).
 
     # The lecturer session is a signed cookie. max_age is set explicitly (EDD 6).
     app.add_middleware(
@@ -90,7 +92,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
         return segno.make(address, error="m").svg_inline(omitsize=True, border=2)
 
     # Fixed texts for the ?done= address, so the address cannot put text on the page.
-    done_messages = {"added": "Student added.", "email": "Email changed."}
+    done_messages = {"added": "ההוספה בוצעה.", "email": "המייל שונה."}
 
     def roster_page(request, status_code=200, errors=(), saved=None, done=None):
         return templates.TemplateResponse(
@@ -142,9 +144,9 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
             request.session["lecturer"] = True
             return RedirectResponse("/class", status_code=303)
         if result == "locked":
-            message = "Login locked. Try again in a few minutes."
+            message = "הכניסה ננעלה. יש לנסות שוב בעוד כמה דקות."
         else:
-            message = "Wrong password."
+            message = "סיסמה שגויה."
         return templates.TemplateResponse(request, "login.html", {"message": message})
 
     @app.post("/logout")
@@ -163,7 +165,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
         )
 
     def hello_page(request, entry, registered=False):
-        greeting = f"Hello {entry['first_name']}, you are registered." if registered else f"Hello {entry['first_name']}."
+        greeting = f"שלום {entry['first_name']}, ההרשמה הושלמה." if registered else f"שלום {entry['first_name']}."
         return templates.TemplateResponse(request, "mark.html", {"greeting": greeting})
 
     def read_location(lat, lon):
@@ -178,7 +180,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
     def mark(request: Request, lat: str = Form(""), lon: str = Form("")):
         ticket = request.session.get("ticket")
         if not ticket:
-            return student_page(request, "Scan the QR in class first.", 400)
+            return student_page(request, "יש לסרוק קודם את ה-QR בכיתה.", 400)
         try:
             result = app.state.attendance.mark(
                 request.cookies.get("device"),
@@ -189,11 +191,11 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
             return student_page(request, str(error), 400)
         if result.outcome == "blocked":
             return student_page(
-                request, "This phone already marked another student in this class. Ask the lecturer.", 400
+                request, "בטלפון הזה כבר סומנה נוכחות למישהו אחר בשיעור. יש לפנות למרצה.", 400
             )
         if result.outcome == "already":
-            return student_page(request, f"Already marked at {result.time}.")
-        return student_page(request, f"Marked at {result.time}.")
+            return student_page(request, f"הנוכחות כבר סומנה בשעה {result.time}.")
+        return student_page(request, f"הנוכחות סומנה בשעה {result.time}.")
 
     @app.get("/scan")
     def scan(request: Request, s: str = "", w: str = "", t: str = ""):
@@ -207,13 +209,13 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
         if owner is not None:
             return hello_page(request, owner)
         return student_page(
-            request, "To mark attendance, sign in once with Google.", link=("Sign in with Google", "/auth/start")
+            request, "לסימון נוכחות יש להתחבר פעם אחת עם Google.", link=("התחברות עם Google", "/auth/start")
         )
 
     @app.get("/auth/start")
     async def auth_start(request: Request):
         if not request.session.get("ticket"):
-            return student_page(request, "Scan the QR in class first.", 400)
+            return student_page(request, "יש לסרוק קודם את ה-QR בכיתה.", 400)
         return await app.state.identity.start_sign_in(request, settings.redirect_uri)
 
     @app.get("/auth/callback")
@@ -225,7 +227,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
             return student_page(request, str(error), 400)
         request.session["email"] = email
         return student_page(
-            request, f"Signed in as {email}.", button=("Confirm registration", "/register")
+            request, f"התחברת כ-{email}.", button=("אישור הרשמה", "/register")
         )
 
     @app.post("/register")
@@ -233,18 +235,18 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
         email = request.session.get("email")
         ticket = request.session.get("ticket")
         if not email or not ticket:
-            return student_page(request, "Scan the QR in class first.", 400)
+            return student_page(request, "יש לסרוק קודם את ה-QR בכיתה.", 400)
         device_id = request.cookies.get("device") or secrets.token_urlsafe(32)
         result = app.state.identity.confirm_registration(device_id, email)
         request.session.pop("email", None)
         if result.entry is None:
-            return student_page(request, "Your email is not on the roster. Contact the lecturer.", 400)
+            return student_page(request, "המייל לא נמצא ברשימה. יש לפנות למרצה.", 400)
         app.state.attendance.add_flags(ticket["session_id"], result.entry["id"], device_id, result.events)
         if app.state.attendance.ticket_is_fresh(ticket["scanned_at"]):
             reply = hello_page(request, result.entry, registered=True)
         else:
             request.session.pop("ticket", None)
-            reply = student_page(request, "You are registered. Scan the QR again.")
+            reply = student_page(request, "ההרשמה הושלמה. יש לסרוק שוב את ה-QR.")
         reply.set_cookie(
             "device",
             device_id,
@@ -388,7 +390,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
     ):
         session = app.state.attendance.session_for_today()
         if session is None:
-            return polls_page(request, 400, errors=["Start class first."])
+            return polls_page(request, 400, errors=["יש להתחיל שיעור קודם."])
         # The form counts the fields from 1, the service from 0. An unreadable value becomes a refused one.
         chosen = None
         if correct:
@@ -434,7 +436,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
     def class_open(request: Request):
         session = app.state.attendance.session_for_today()
         if session is None:
-            return class_page(request, 400, errors=["Start class first."])
+            return class_page(request, 400, errors=["יש להתחיל שיעור קודם."])
         try:
             app.state.attendance.open_window(session["id"])
         except ValueError as error:
@@ -481,9 +483,9 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
         attendance = app.state.attendance
         session = attendance.session_for_today()
         if session is None:
-            return class_page(request, 400, errors=["Start class first."])
+            return class_page(request, 400, errors=["יש להתחיל שיעור קודם."])
         if not session["window_opened_at"] or attendance.window_state(session["id"]).open:
-            return class_page(request, 400, errors=["Close attendance first."])
+            return class_page(request, 400, errors=["יש לסגור קודם את הנוכחות."])
         # One byte more than the limit is enough to see that the file is too large.
         data = photo.file.read(settings.photo_max_mb * 1024 * 1024 + 1) if photo else b""
         try:
@@ -519,9 +521,9 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
     def upload_transcript(request: Request, transcript: UploadFile | None = File(None)):
         session = app.state.attendance.latest_session()
         if session is None:
-            return summary_page(request, 400)  # The page itself says "Start class first."
+            return summary_page(request, 400)  # The page itself says "יש להתחיל שיעור קודם."
         if not app.state.summaries.configured:
-            return summary_page(request, 400)  # The page itself says "Summary is not set up."
+            return summary_page(request, 400)  # The page itself says "הסיכום אינו מוגדר."
         if transcript is None or not transcript.filename:
             return summary_page(request, 400, errors=[TRANSCRIPT_HINT])
         # One byte more than the limit is enough to see that the file is too large.
@@ -537,7 +539,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
         session = app.state.attendance.latest_session()
         text = app.state.summaries.summary(session["id"]) if session else None
         if text is None:
-            return Response("No summary yet.", status_code=404, media_type="text/plain; charset=utf-8")
+            return Response("עדיין אין סיכום.", status_code=404, media_type="text/plain; charset=utf-8")
         return Response(
             summary_pdf(text),
             media_type="application/pdf",
@@ -599,7 +601,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
     @app.post("/repos/upload", dependencies=guard)
     def repos_upload(request: Request, file: UploadFile | None = File(None)):
         if file is None or not file.filename:
-            return repos_page(request, 400, errors=["Choose a CSV file."])
+            return repos_page(request, 400, errors=["יש לבחור קובץ CSV."])
         if not file.filename.lower().endswith(".csv"):
             return repos_page(request, 400, errors=[BAD_CSV])
         # One byte more than the limit is enough to see that the file is too large.
@@ -669,7 +671,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
         except Exception:
             # UC-05 6a: say so; the table stays as it was.
             logging.exception("Export failed")
-            return review_page(request, 500, errors=["Export failed. Try again."])
+            return review_page(request, 500, errors=["הייצוא נכשל. יש לנסות שוב."])
         name = f"attendance_{session['date']}.csv"
         return Response(
             data,
@@ -693,7 +695,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
     def roster_email(request: Request, current_email: str = Form(""), new_email: str = Form("")):
         entry = app.state.roster.find_by_email(current_email)
         if entry is None:
-            return roster_page(request, 400, errors=["No roster entry has that email."])
+            return roster_page(request, 400, errors=["אין ברשימה רשומה עם המייל הזה."])
         try:
             app.state.roster.edit_email(entry["id"], new_email)
         except ValueError as error:
@@ -720,7 +722,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
         keep: list[int] = Form([]),
     ):
         if not len(first_name) == len(last_name) == len(email):
-            return roster_page(request, 400, errors=["The form is incomplete. Upload the file again."])
+            return roster_page(request, 400, errors=["הטופס חסר. יש להעלות את הקובץ שוב."])
         # Only the ticked rows are saved. Numbers outside the list are ignored.
         chosen = set(keep)
         rows = [

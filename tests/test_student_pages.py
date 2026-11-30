@@ -92,14 +92,14 @@ def table(app, name):
 def test_scan_before_the_class_starts(student):
     reply = student.get("/scan?s=1&w=1&t=abc")
     assert reply.status_code == 400
-    assert "Class has not started" in reply.text
+    assert "השיעור לא התחיל" in reply.text
 
 
 def test_scan_with_a_bad_code(app, student):
     sid = open_class(app)
     reply = student.get(f"/scan?s={sid}&w=1&t=abc")
     assert reply.status_code == 400
-    assert "Scan again" in reply.text
+    assert "יש לסרוק שוב" in reply.text
 
 
 def test_scan_after_close_tc08(app, student):
@@ -108,21 +108,21 @@ def test_scan_after_close_tc08(app, student):
     app.state.attendance.close_window(sid)
     reply = student.get(path)
     assert reply.status_code == 400
-    assert "Attendance is closed" in reply.text
+    assert "הנוכחות סגורה" in reply.text
 
 
 def test_scan_after_the_window_ends_tc09(app, student):
     sid = open_class(app)
     path = scan_path(app, sid)
     app.state.clock.set(NOON + timedelta(seconds=300))
-    assert "Attendance is closed" in student.get(path).text
+    assert "הנוכחות סגורה" in student.get(path).text
 
 
 def test_scan_of_an_unregistered_browser_offers_google_sign_in(app, student):
     sid = open_class(app)
     page = student.get(scan_path(app, sid))
     assert page.status_code == 200
-    assert "Sign in with Google" in page.text
+    assert "התחברות עם Google" in page.text
     assert 'href="/auth/start"' in page.text
 
 
@@ -131,7 +131,7 @@ def test_scan_of_an_unregistered_browser_offers_google_sign_in(app, student):
 def test_sign_in_needs_a_scan_first(student):
     reply = student.get("/auth/start")
     assert reply.status_code == 400
-    assert "Scan the QR in class first" in reply.text
+    assert "יש לסרוק קודם את ה-QR בכיתה" in reply.text
 
 
 def test_sign_in_goes_to_google(app, student):
@@ -149,7 +149,7 @@ def test_callback_shows_the_email_and_writes_nothing(app, student):
     page = student.get("/auth/callback")
     assert page.status_code == 200
     assert "dana@example.com" in page.text
-    assert "Confirm registration" in page.text
+    assert "אישור הרשמה" in page.text
     assert 'action="/register"' in page.text
     assert (table(app, "devices"), table(app, "flags"), table(app, "roster_entries")) == before
 
@@ -160,7 +160,7 @@ def test_cancel_at_google_registers_nothing_tc16(app, student, google):
     student.get(scan_path(app, sid))
     google.error = "access_denied"
     page = student.get("/auth/callback")
-    assert page.status_code == 400 and "cancelled" in page.text
+    assert page.status_code == 400 and "בוטלה" in page.text
     assert table(app, "devices") == []
     # Without a verified email, Confirm does nothing either.
     assert student.post("/register").status_code == 400
@@ -173,7 +173,7 @@ def test_unverified_google_email_is_refused(app, student, google):
     google.verified = False
     page = student.get("/auth/callback")
     assert page.status_code == 400
-    assert "Confirm registration" not in page.text
+    assert "אישור הרשמה" not in page.text
     assert student.post("/register").status_code == 400
 
 
@@ -184,11 +184,11 @@ def test_register_and_scan_again_tc14(app, student):
     sid = open_class(app)
     reply = register(student, app, sid)
     assert reply.status_code == 200
-    assert "Hello Dana" in reply.text and "registered" in reply.text
+    assert "שלום Dana" in reply.text and "ההרשמה הושלמה" in reply.text
     assert len(table(app, "devices")) == 1
     again = student.get(scan_path(app, sid))
-    assert "Hello Dana" in again.text
-    assert "Sign in with Google" not in again.text
+    assert "שלום Dana" in again.text
+    assert "התחברות עם Google" not in again.text
 
 
 def test_device_cookie_attributes(app, student, settings):
@@ -208,7 +208,7 @@ def test_email_not_on_the_roster_tc17(app, student, google):
     google.email = "stranger@example.com"
     reply = register(student, app, sid)
     assert reply.status_code == 400
-    assert "Contact the lecturer" in reply.text
+    assert "יש לפנות למרצה" in reply.text
     assert "device=" not in reply.headers.get("set-cookie", "")
     assert table(app, "devices") == []
 
@@ -222,11 +222,11 @@ def test_scan_expired_during_sign_in_tc20(app, student):
     app.state.clock.set(NOON + timedelta(seconds=61))
     reply = student.post("/register")
     assert reply.status_code == 200
-    assert "registered" in reply.text and "Scan the QR again" in reply.text
-    assert "Hello Dana" not in reply.text
+    assert "ההרשמה הושלמה" in reply.text and "יש לסרוק שוב את ה-QR" in reply.text
+    assert "שלום Dana" not in reply.text
     # The device is registered, so the next scan goes straight to Hello.
     assert len(table(app, "devices")) == 1
-    assert "Hello Dana" in student.get(scan_path(app, sid)).text
+    assert "שלום Dana" in student.get(scan_path(app, sid)).text
 
 
 def test_ticket_of_exactly_submit_sec_is_still_fresh(app, student):
@@ -235,7 +235,7 @@ def test_ticket_of_exactly_submit_sec_is_still_fresh(app, student):
     student.get("/auth/start")
     student.get("/auth/callback")
     app.state.clock.set(NOON + timedelta(seconds=60))
-    assert "Hello Dana" in student.post("/register").text
+    assert "שלום Dana" in student.post("/register").text
 
 
 def test_register_needs_a_scan_and_a_sign_in(app, student):
@@ -274,7 +274,7 @@ def test_browser_of_another_student_gets_a_relinked_flag(app, google):
     register(phone, app, sid)
     assert [f[4] for f in table(app, "flags")] == ["relinked"]
     assert len(table(app, "devices")) == 1  # the same browser, now linked to Ron
-    assert "Hello Ron" in phone.get(scan_path(app, sid)).text
+    assert "שלום Ron" in phone.get(scan_path(app, sid)).text
 
 
 # ---- Roster forms (UC-05 5a, 5c) ----
@@ -288,7 +288,7 @@ def test_roster_forms_need_login(student):
 def test_add_a_student_by_hand(app, lecturer):
     reply = lecturer.post("/roster/add", data={"first_name": "Noa", "last_name": "Bar", "email": "noa@example.com"})
     assert reply.status_code == 303 and reply.headers["location"] == "/roster?done=added"
-    assert "Student added" in lecturer.get("/roster?done=added").text
+    assert "ההוספה בוצעה" in lecturer.get("/roster?done=added").text
     assert app.state.roster.find_by_email("noa@example.com")["source"] == "manual"
 
 
@@ -300,7 +300,7 @@ def test_add_a_student_with_a_bad_email_shows_an_error(lecturer):
 
 def test_add_an_existing_student_shows_an_error(lecturer):
     reply = lecturer.post("/roster/add", data={"first_name": "X", "last_name": "Y", "email": "dana@example.com"})
-    assert reply.status_code == 400 and "already" in reply.text
+    assert reply.status_code == 400 and "כבר ברשימה" in reply.text
 
 
 def test_an_added_student_can_register(app, lecturer, student, google):
@@ -310,25 +310,25 @@ def test_an_added_student_can_register(app, lecturer, student, google):
     assert register(student, app, sid).status_code == 400
     lecturer.post("/roster/add", data={"first_name": "Noa", "last_name": "Bar", "email": "noa@example.com"})
     reply = register(student, app, sid)
-    assert reply.status_code == 200 and "Hello Noa" in reply.text
+    assert reply.status_code == 200 and "שלום Noa" in reply.text
 
 
 # TC-38: edit a roster email; sign-in with the new email matches the entry.
 def test_edit_email_then_sign_in_with_the_new_email_tc38(app, lecturer, student, google):
     reply = lecturer.post("/roster/email", data={"current_email": "dana@example.com", "new_email": "dana.real@gmail.com"})
     assert reply.status_code == 303 and reply.headers["location"] == "/roster?done=email"
-    assert "Email changed" in lecturer.get("/roster?done=email").text
+    assert "המייל שונה" in lecturer.get("/roster?done=email").text
     sid = open_class(app)
     google.email = "dana.real@gmail.com"
     reply = register(student, app, sid)
-    assert reply.status_code == 200 and "Hello Dana" in reply.text
+    assert reply.status_code == 200 and "שלום Dana" in reply.text
 
 
 def test_edit_email_errors(lecturer):
     unknown = lecturer.post("/roster/email", data={"current_email": "nobody@example.com", "new_email": "a@example.com"})
     assert unknown.status_code == 400 and 'class="error"' in unknown.text
     taken = lecturer.post("/roster/email", data={"current_email": "dana@example.com", "new_email": "ron@example.com"})
-    assert taken.status_code == 400 and "another" in taken.text
+    assert taken.status_code == 400 and "לרשומה אחרת" in taken.text
     bad = lecturer.post("/roster/email", data={"current_email": "dana@example.com", "new_email": "nope"})
     assert bad.status_code == 400
 
@@ -349,20 +349,20 @@ def registered_scan(app, client):
 
 def test_scan_of_a_registered_phone_shows_the_mark_button_tc14(app, student):
     page, _ = registered_scan(app, student)
-    assert "Hello Dana" in page.text and "Mark you present?" in page.text
+    assert "שלום Dana" in page.text and "לסמן נוכחות?" in page.text
     assert 'action="/mark"' in page.text and 'method="post"' in page.text
 
 
 def test_registration_page_also_shows_the_mark_button_tc14(app, student):
     reply = register(student, app, open_class(app))
-    assert "you are registered" in reply.text and "Mark you present?" in reply.text
+    assert "ההרשמה הושלמה" in reply.text and "לסמן נוכחות?" in reply.text
 
 
 def test_mark_with_a_location_tc21(app, student):
     registered_scan(app, student)
     app.state.attendance.set_class_location(32.0853, 34.7818)
     reply = student.post("/mark", data={"lat": "32.0853", "lon": "34.7818"})
-    assert reply.status_code == 200 and "Marked at 14:00" in reply.text
+    assert reply.status_code == 200 and "הנוכחות סומנה בשעה 14:00" in reply.text
     (row,) = table(app, "marks")
     assert (row[2], row[5], row[7]) == (1, "self", 1)  # roster entry, source, location_ok
 
@@ -370,27 +370,27 @@ def test_mark_with_a_location_tc21(app, student):
 def test_mark_with_no_location_still_marks_tc26(app, student):
     registered_scan(app, student)
     reply = student.post("/mark", data={"lat": "", "lon": ""})
-    assert "Marked at" in reply.text and len(table(app, "marks")) == 1
+    assert "הנוכחות סומנה" in reply.text and len(table(app, "marks")) == 1
 
 
 def test_second_tap_shows_the_earlier_time_tc23(app, student):
     registered_scan(app, student)
     student.post("/mark", data={})
     again = student.post("/mark", data={})
-    assert again.status_code == 200 and "Already marked at 14:00" in again.text
+    assert again.status_code == 200 and "הנוכחות כבר סומנה בשעה 14:00" in again.text
     assert len(table(app, "marks")) == 1
 
 
 def test_mark_needs_a_scan_first(student):
     reply = student.post("/mark", data={})
-    assert reply.status_code == 400 and "Scan the QR in class first" in reply.text
+    assert reply.status_code == 400 and "יש לסרוק קודם את ה-QR בכיתה" in reply.text
 
 
 def test_mark_after_close_says_closed_tc24(app, student):
     _, sid = registered_scan(app, student)
     app.state.attendance.close_window(sid)
     reply = student.post("/mark", data={})
-    assert reply.status_code == 400 and "Attendance is closed; ask the lecturer." in reply.text
+    assert reply.status_code == 400 and "הנוכחות סגורה. יש לפנות למרצה." in reply.text
     assert table(app, "marks") == []
 
 
@@ -398,14 +398,14 @@ def test_scan_after_close_has_the_same_closed_text_tc24(app, student):
     sid = open_class(app)
     path = scan_path(app, sid)
     app.state.attendance.close_window(sid)
-    assert "Attendance is closed; ask the lecturer." in student.get(path).text
+    assert "הנוכחות סגורה. יש לפנות למרצה." in student.get(path).text
 
 
 def test_mark_after_the_ticket_is_old_tc22(app, student, settings):
     registered_scan(app, student)
     app.state.clock.set(NOON + timedelta(seconds=settings.submit_sec + 1))
     reply = student.post("/mark", data={})
-    assert reply.status_code == 400 and "Scan the QR again" in reply.text
+    assert reply.status_code == 400 and "יש לסרוק שוב את ה-QR" in reply.text
 
 
 def test_blocked_phone_sees_why_tc25(app, student, google):
@@ -417,6 +417,6 @@ def test_blocked_phone_sees_why_tc25(app, student, google):
     student.post("/register")  # the phone is now linked to Ron (flag relinked)
     reply = student.post("/mark", data={})
     assert reply.status_code == 400
-    assert "This phone already marked another student in this class. Ask the lecturer." in reply.text
+    assert "בטלפון הזה כבר סומנה נוכחות למישהו אחר בשיעור. יש לפנות למרצה." in reply.text
     assert len(table(app, "marks")) == 1
     assert [row[4] for row in table(app, "flags")] == ["relinked", "device_reuse"]

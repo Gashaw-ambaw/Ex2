@@ -19,14 +19,14 @@ class CommentService:
         text = (text or "").replace("\r\n", "\n").strip()
         limit = self._settings.comment_max_chars
         if not 1 <= len(text) <= limit:
-            raise ValueError(f"Write 1 to {limit} characters.")
+            raise ValueError(f"יש לכתוב בין 1 ל-{limit} תווים.")
         with closing(self._db.connect()) as conn:
             # BEGIN IMMEDIATE: a double tap cannot pass the time check twice.
             conn.execute("BEGIN IMMEDIATE")
             last = conn.execute("SELECT MAX(created_at) FROM comments WHERE anon_id = ?", (anon_id,)).fetchone()[0]
             wait = timedelta(seconds=self._settings.comment_min_interval_sec)
             if last is not None and self._clock.now() - datetime.fromisoformat(last) < wait:
-                raise ValueError("Wait a moment.")
+                raise ValueError("יש להמתין רגע.")
             conn.execute(
                 "INSERT INTO comments (session_id, anon_id, text, created_at) VALUES (?, ?, ?, ?)",
                 (session_id, anon_id, text, self._clock.now_iso()),

@@ -5,10 +5,10 @@ from contextlib import closing
 from app.jobs import AlreadyRunning
 
 KIND = "summary"
-HINT = "Upload a VTT or txt transcript."
-BAD_FILE = "The file must be a VTT or txt transcript of at most {} MB."
-EMPTY = "The transcript is empty or damaged."
-RUNNING = "A summary is already running."
+HINT = "יש להעלות תמלול VTT או txt."
+BAD_FILE = "יש להעלות תמלול VTT או txt בגודל של עד {} MB."
+EMPTY = "התמלול ריק או פגום."
+RUNNING = "סיכום כבר בהכנה."
 # A line of the summary is shown as a title when it is this short and has no end punctuation.
 TITLE_MAX_CHARS = 80
 INSTRUCTIONS = (

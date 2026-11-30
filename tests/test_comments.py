@@ -9,7 +9,7 @@ from app.comments import CommentService
 from app.qr_tokens import QrTokens
 
 NOON = datetime(2026, 11, 27, 10, 0, 0, tzinfo=timezone.utc)
-LENGTH_ERROR = "Write 1 to 300 characters."
+LENGTH_ERROR = "יש לכתוב בין 1 ל-300 תווים."
 
 
 @pytest.fixture
@@ -76,7 +76,7 @@ def test_exactly_300_characters_are_accepted_tc49(db, comments, session):
 def test_a_second_comment_after_9_seconds_is_refused_tc50(db, comments, clock, session):
     comments.send(session, "anon-a", "first")
     clock.set(NOON + timedelta(seconds=9))
-    with pytest.raises(ValueError, match="Wait a moment."):
+    with pytest.raises(ValueError, match="יש להמתין רגע."):
         comments.send(session, "anon-a", "second")
     assert len(rows(db)) == 1
 

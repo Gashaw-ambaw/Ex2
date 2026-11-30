@@ -47,8 +47,8 @@ def test_class_routes_need_login(client, method, path):
 def test_class_page_before_start(logged_in):
     page = logged_in.get("/class")
     assert page.status_code == 200
-    assert "Class has not started" in page.text
-    assert "No class location set" in page.text
+    assert "השיעור לא התחיל" in page.text
+    assert "לא הוגדר מיקום לכיתה" in page.text
     assert 'href="/roster"' in page.text
 
 
@@ -83,7 +83,7 @@ def test_qr_changes_with_the_window(logged_in):
 def test_open_without_start_tc06(logged_in):
     reply = logged_in.post("/class/open")
     assert reply.status_code == 400
-    assert "Start class first" in reply.text
+    assert "יש להתחיל שיעור קודם" in reply.text
     assert snapshot(logged_in)[0] == []
 
 
@@ -104,7 +104,7 @@ def test_close_early_tc08(logged_in):
     logged_in.post("/class/open")
     assert logged_in.post("/class/close").headers["location"] == "/class"
     page = logged_in.get("/class").text
-    assert "Attendance is closed" in page and "Marks:" in page and "Flags:" in page
+    assert "הנוכחות סגורה" in page and "סימונים:" in page and "דגלים:" in page
     state = logged_in.get("/class/state").json()
     assert state["open"] is False and state["qr_svg"] is None
     assert logged_in.get("/class/qr").headers["location"] == "/class"
@@ -160,7 +160,7 @@ def test_save_location(logged_in):
     assert reply.status_code == 303
     page = logged_in.get("/class").text
     assert "32.08, 34.78" in page
-    assert "No class location set" not in page
+    assert "לא הוגדר מיקום לכיתה" not in page
 
 
 @pytest.mark.parametrize("text", ["abc", "95, 10", "10, 200", ""])
@@ -184,7 +184,7 @@ def expire_or_close(client, how):
 @pytest.mark.parametrize("how", ["close", "expire"])
 def test_new_session_after_a_closed_window_uc01_1b(logged_in, how):
     expire_or_close(logged_in, how)
-    assert "Start a new session" in logged_in.get("/class").text
+    assert "התחלת מפגש חדש" in logged_in.get("/class").text
     reply = logged_in.post("/class/new", data={"name": "Tutorial"})
     assert reply.status_code == 303 and reply.headers["location"] == "/class"
     page = logged_in.get("/class").text
@@ -203,18 +203,18 @@ def test_new_session_keeps_the_old_one(logged_in):
 
 
 def test_new_session_button_is_not_always_shown(logged_in):
-    assert "Start a new session" not in logged_in.get("/class").text  # no session
+    assert "התחלת מפגש חדש" not in logged_in.get("/class").text  # no session
     logged_in.post("/class/start")
-    assert "Start a new session" not in logged_in.get("/class").text  # never opened
+    assert "התחלת מפגש חדש" not in logged_in.get("/class").text  # never opened
     logged_in.post("/class/open")
-    assert "Start a new session" not in logged_in.get("/class").text  # open now
+    assert "התחלת מפגש חדש" not in logged_in.get("/class").text  # open now
 
 
 def test_tc45_page_offers_the_new_session_button(logged_in):
     expire_or_close(logged_in, "close")
     reply = logged_in.post("/class/open")
     assert reply.status_code == 400 and CLOSED_MESSAGE in reply.text
-    assert "Start a new session" in reply.text
+    assert "התחלת מפגש חדש" in reply.text
 
 
 def test_new_session_is_refused_while_open(logged_in):
@@ -222,7 +222,7 @@ def test_new_session_is_refused_while_open(logged_in):
     logged_in.post("/class/open")
     reply = logged_in.post("/class/new", data={"name": "x"})
     assert reply.status_code == 400
-    assert "Close attendance first" in reply.text
+    assert "יש לסגור קודם את הנוכחות" in reply.text
     with closing(logged_in.app.state.db.connect()) as conn:
         assert conn.execute("SELECT COUNT(*) FROM class_sessions").fetchone()[0] == 1
 

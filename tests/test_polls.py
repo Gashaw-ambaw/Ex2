@@ -9,7 +9,7 @@ from app.polls import PollService
 from app.qr_tokens import QrTokens
 
 NOON = datetime(2026, 11, 27, 10, 0, 0, tzinfo=timezone.utc)
-POLL_ERROR = "Write a question and 2 to 4 options."
+POLL_ERROR = "יש לכתוב שאלה ובין 2 ל-4 אפשרויות."
 FOUR_FIELDS = ["Stack", "Queue", "", ""]
 
 

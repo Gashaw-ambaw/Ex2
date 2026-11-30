@@ -20,7 +20,7 @@ class PollService:
         kept = [i for i, text in enumerate(fields) if text]
         low, high = self._settings.poll_options_min, self._settings.poll_options_max
         if not question or not low <= len(kept) <= high or (correct is not None and correct not in kept):
-            raise ValueError(f"Write a question and {low} to {high} options.")
+            raise ValueError(f"יש לכתוב שאלה ובין {low} ל-{high} אפשרויות.")
         # Blank fields are dropped, so the correct mark moves with its text.
         correct_index = None if correct is None else kept.index(correct)
         with closing(self._db.connect()) as conn:
@@ -98,7 +98,7 @@ class PollService:
         with closing(self._db.connect()) as conn:
             row = conn.execute("SELECT * FROM polls WHERE id = ?", (poll_id,)).fetchone()
             if row is None:
-                raise ValueError("Unknown poll")
+                raise ValueError("סקר לא מוכר")
             chosen = [r[0] for r in conn.execute(
                 "SELECT option_index FROM poll_answers WHERE poll_id = ?", (poll_id,)
             )]

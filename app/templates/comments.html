@@ -1,18 +1,18 @@
 {#- Lecturer page with the comments, newest first. It refreshes by itself. -#}
 {% extends "base.html" %}
-{% block title %}Comments{% endblock %}
+{% block title %}הערות{% endblock %}
 {% block content %}
-<h1>Comments</h1>
+<h1>הערות</h1>
 <p id="session"></p>
-<button type="button" id="refresh" class="secondary">Refresh now</button>
+<button type="button" id="refresh" class="secondary">רענון</button>
 <p id="offline" class="error"></p>
 <ul id="list"></ul>
 <script>
   // The page asks the server every REFRESH_SEC. If a request fails, it keeps the old list and tries again.
   function show(s) {
     document.getElementById("session").textContent =
-      !s.session ? "No class session yet." :
-      "Session: " + s.session + " (" + s.comments.length + " comments, newest first)";
+      !s.session ? "עדיין אין מפגש." :
+      "מפגש: " + s.session + " (הערות: " + s.comments.length + ", החדשות למעלה)";
     var list = document.getElementById("list");
     list.textContent = "";
     s.comments.forEach(function (c) {
@@ -33,7 +33,7 @@
       document.getElementById("offline").textContent = "";
       show(s);
     }).catch(function () {
-      document.getElementById("offline").textContent = "Offline. Trying again...";
+      document.getElementById("offline").textContent = "אין חיבור. מנסה שוב...";
     });
   }
   document.getElementById("refresh").addEventListener("click", poll);

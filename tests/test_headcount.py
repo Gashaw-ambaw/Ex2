@@ -14,7 +14,7 @@ from app.roster import RosterService
 
 NOON = datetime(2026, 11, 28, 12, 0, 0, tzinfo=timezone.utc)
 PNG = cv2.imencode(".png", np.zeros((40, 60, 3), np.uint8))[1].tobytes()
-BAD_PHOTO = "The photo must be an image of at most 10 MB."
+BAD_PHOTO = "יש להעלות תמונה בגודל של עד 10 MB."
 
 
 class FakeCounter:
@@ -108,7 +108,7 @@ def test_bad_photo_tc29(db, clock, settings, attendance, data):
 def test_counter_fails_tc30(db, clock, settings, attendance):
     session = make_class(db, clock, attendance, 3)
     heads = service(db, clock, settings, attendance, FakeCounter(error=RuntimeError("model")))
-    with pytest.raises(ValueError, match="Counting failed. No count was stored."):
+    with pytest.raises(ValueError, match="הספירה נכשלה. לא נשמרה ספירה."):
         heads.count_photo(session, PNG)
     assert rows(db) == [] and heads.result(session) is None
 

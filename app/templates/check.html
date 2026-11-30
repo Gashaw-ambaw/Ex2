@@ -1,48 +1,48 @@
 {#- Student Check page (F5), no sign-in: paste a repo link and read the report. -#}
 {% extends "base.html" %}
-{% block title %}Check my repo{% endblock %}
+{% block title %}בדיקת המאגר שלי{% endblock %}
 {% block content %}
-<h1>Check my repo</h1>
+<h1>בדיקת המאגר שלי</h1>
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 <form method="post" action="/check" data-once>
-  <p>Paste the link to your public GitHub repo.</p>
-  <input type="text" name="url" value="{{ url }}" placeholder="https://github.com/owner/repo" required
+  <p>יש להדביק קישור למאגר GitHub ציבורי.</p>
+  <input type="text" name="url" value="{{ url }}" placeholder="https://github.com/owner/repo" dir="ltr" required
          style="width: 100%; box-sizing: border-box; padding: 0.5rem;">
-  <p><button type="submit">Check</button></p>
-  <p class="wait" hidden>Checking... this can take up to a minute.</p>
+  <p><button type="submit">בדיקה</button></p>
+  <p class="wait" hidden>הבדיקה רצה. זה יכול להימשך עד דקה.</p>
 </form>
-<p>One report per minute. The report is not saved.</p>
+<p>דוח אחד בדקה. הדוח אינו נשמר.</p>
 {% include "submit_once.html" %}
 {% if report %}
-<h2>Report: {{ report.repo }}</h2>
+<h2>דוח: <span dir="ltr">{{ report.repo }}</span></h2>
 {% if not report.found %}
-<p class="error">The repo is private or not found.</p>
+<p class="error">המאגר פרטי או לא נמצא.</p>
 {% else %}
-<h3>Checked by code: files</h3>
+<h3>נבדק בקוד: קבצים</h3>
 <ul>
 {% for item in report.files %}
-  <li>{{ item.topic }} ({{ item.filename }}): {{ item.status }}{% if item.kb is not none %}, {{ "%.1f"|format(item.kb) }} KB{% endif %}, expected {{ "%g"|format(item.min_kb) }}-{{ "%g"|format(item.max_kb) }} KB.
-  {% if item.counts %}Class: {{ item.counts }}.{% endif %}</li>
+  <li>{{ item.topic }} ({{ item.filename }}): {{ item.status|label }}{% if item.kb is not none %}, {{ "%.1f"|format(item.kb) }} KB{% endif %}, נדרש {{ "%g"|format(item.min_kb) }}-{{ "%g"|format(item.max_kb) }} KB.
+  {% if item.counts %}בכיתה: {{ item.counts }}.{% endif %}</li>
 {% endfor %}
 </ul>
-{% if not report.files|selectattr("counts")|list %}<p>No class comparison yet.</p>{% endif %}
-<h3>Checked by code: links in the README</h3>
+{% if not report.files|selectattr("counts")|list %}<p>עדיין אין השוואה לכיתה.</p>{% endif %}
+<h3>נבדק בקוד: קישורים ב-README</h3>
 {% if report.readme == "missing" %}
-<p>No README in the repo root.</p>
+<p>אין README בתיקיית השורש של המאגר.</p>
 {% elif report.readme == "unreadable" %}
-<p>The README could not be read.</p>
+<p>לא ניתן היה לקרוא את ה-README.</p>
 {% elif not report.links %}
-<p>No links found.</p>
+<p>לא נמצאו קישורים.</p>
 {% else %}
 <ul style="overflow-wrap: anywhere;">
-{% for item in report.links %}<li>{{ item.link }}: {{ item.result }}</li>{% endfor %}
+{% for item in report.links %}<li><bdi dir="ltr">{{ item.link }}</bdi>: {{ item.result|label }}</li>{% endfor %}
 </ul>
 {% endif %}
-<h3>Written by a model, may be wrong</h3>
+<h3>נכתב על ידי מודל, ייתכנו טעויות</h3>
 {% if report.remarks %}
-<ul>{% for remark in report.remarks %}<li dir="auto">{{ remark }}</li>{% endfor %}</ul>
+<ul>{% for remark in report.remarks %}<li><bdi>{{ remark }}</bdi></li>{% endfor %}</ul>
 {% else %}
-<p>Model check not available.</p>
+<p>בדיקת המודל אינה זמינה.</p>
 {% endif %}
 {% endif %}
 {% endif %}

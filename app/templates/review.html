@@ -1,65 +1,65 @@
 {#- Lecturer review of the attendance: photo count gap, flags, status, marks by hand and CSV export. -#}
 {% extends "base.html" %}
-{% block title %}Review{% endblock %}
+{% block title %}נוכחות{% endblock %}
 {% block content %}
-<h1>Review</h1>
+<h1>נוכחות</h1>
 {% for error in errors %}<p class="error">{{ error }}</p>{% endfor %}
 {% if not session %}
-<p>No class yet.</p>
+<p>עדיין אין שיעור.</p>
 {% else %}
-<p>Class of {{ session.date }}{% if session.name %} ({{ session.name }}){% endif %}: {{ table|length }} marks.</p>
+<p>שיעור בתאריך {{ session.date }}{% if session.name %} ({{ session.name }}){% endif %}. סימונים: {{ table|length }}.</p>
 {% if head %}
 {% if head.alert %}
-<p class="error">Marks {{ head.marks }}, counted {{ head.count }}, gap {{ head.gap }}. Check the flagged marks first.</p>
+<p class="error">סימונים: {{ head.marks }}, נספרו: {{ head.count }}, פער: {{ head.gap }}. יש לבדוק קודם את הסימונים עם דגל.</p>
 {% else %}
-<p class="ok">No gap</p>
+<p class="ok">אין פער</p>
 {% endif %}
 {% endif %}
 <table>
-  <tr><th>Name</th><th>Email</th><th>Time</th><th>Source</th><th>Flags</th><th>Status</th><th></th></tr>
+  <tr><th>שם</th><th>מייל</th><th>שעה</th><th>מקור</th><th>דגלים</th><th>מצב</th><th></th></tr>
   {% for row in table %}
   <tr{% if row.flags %} class="flagged"{% endif %}>
     <td>{{ row.name }}</td>
     <td>{{ row.email }}</td>
     <td>{{ row.time }}</td>
-    <td>{{ row.source }}</td>
-    <td>{{ row.flags|join(", ") }}</td>
-    <td>{{ row.status }}</td>
+    <td>{{ row.source|label }}</td>
+    <td>{{ row.flags|map("label")|join(", ") }}</td>
+    <td>{{ row.status|label }}</td>
     <td class="actions">
       {# Every change is a POST (D24). #}
       <form method="post" action="/class/review/status">
         <input type="hidden" name="mark_id" value="{{ row.mark_id }}">
         {% if row.status == "normal" %}
-        <button type="submit" name="status" value="unverified" class="secondary">Unverified</button>
+        <button type="submit" name="status" value="unverified" class="secondary">לא מאומת</button>
         {% else %}
-        <button type="submit" name="status" value="normal" class="secondary">Normal</button>
+        <button type="submit" name="status" value="normal" class="secondary">תקין</button>
         {% endif %}
       </form>
       <form method="post" action="/class/review/reset">
         <input type="hidden" name="mark_id" value="{{ row.mark_id }}">
-        <button type="submit" class="secondary">Reset</button>
+        <button type="submit" class="secondary">איפוס</button>
       </form>
     </td>
   </tr>
   {% endfor %}
 </table>
 {% if without_mark %}
-<p>Flags without a mark:
-  {% for name, kinds in without_mark %}{{ name }} ({{ kinds|join(", ") }}){% if not loop.last %}; {% endif %}{% endfor %}</p>
+<p>דגלים בלי סימון:
+  {% for name, kinds in without_mark %}{{ name }} ({{ kinds|map("label")|join(", ") }}){% if not loop.last %}; {% endif %}{% endfor %}</p>
 {% endif %}
 
-<h2>Add a mark by hand</h2>
+<h2>הוספת סימון ידני</h2>
 <form method="post" action="/class/review/add" class="pair">
   <select name="roster_id">
     {% for entry in unmarked %}
     <option value="{{ entry.id }}">{{ entry.first_name }} {{ entry.last_name }} ({{ entry.email }})</option>
     {% endfor %}
   </select>
-  <button type="submit">Add mark</button>
+  <button type="submit">הוספת סימון</button>
 </form>
-<p>A student who is not on the roster is added first on the <a href="/roster">Roster</a> page.</p>
+<p>מי שלא ברשימה, יש להוסיף קודם בדף <a href="/roster">רשימת סטודנטים</a>.</p>
 
-<h2>Export</h2>
-<form method="post" action="/class/review/export"><button type="submit" class="secondary">Export CSV</button></form>
+<h2>ייצוא</h2>
+<form method="post" action="/class/review/export"><button type="submit" class="secondary">ייצוא CSV</button></form>
 {% endif %}
 {% endblock %}

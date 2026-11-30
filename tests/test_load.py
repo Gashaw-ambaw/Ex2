@@ -76,7 +76,7 @@ def test_100_marks_at_once_tc44(env):
     seconds = max(done for _, _, done in replies) - started_at[0]
     print(f"\nTC-44: {len(replies)} marks in {seconds:.1f} s")
 
-    failed = [(status, text) for status, text, _ in replies if status != 200 or "Marked at" not in text]
+    failed = [(status, text) for status, text, _ in replies if status != 200 or "הנוכחות סומנה" not in text]
     assert len(replies) == MARKS and not failed, failed[:3]
     # Each student is recorded once.
     with closing(app.state.db.connect()) as conn:

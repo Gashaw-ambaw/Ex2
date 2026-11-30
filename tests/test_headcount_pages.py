@@ -84,7 +84,7 @@ def test_alert_on_review_tc27(app, lecturer, counter, tmp_path):
 
     assert reply.status_code == 303 and reply.headers["location"] == "/class/review"
     page = lecturer.get("/class/review").text
-    assert "Marks 104, counted 97, gap 7. Check the flagged marks first." in page
+    assert "סימונים: 104, נספרו: 97, פער: 7. יש לבדוק קודם את הסימונים עם דגל." in page
     assert table_part(page).index(last["email"]) < table_part(page).index("s0@example.com")
     assert rows(app) == [(97, 104, 7, 1)]
     assert sorted(p.name for p in tmp_path.iterdir()) == files_before
@@ -95,13 +95,13 @@ def test_no_gap_on_review(app, lecturer, counter):
     counter.number = 3
     upload(lecturer)
     page = lecturer.get("/class/review").text
-    assert "No gap" in page and "counted" not in page
+    assert "אין פער" in page and "נספרו" not in page
 
 
 def test_review_without_a_photo_has_no_line(app, lecturer):
     make_class(app, 3)
     page = lecturer.get("/class/review").text
-    assert "No gap" not in page and "counted" not in page
+    assert "אין פער" not in page and "נספרו" not in page
 
 
 # TC-29: a bad or too large file: an error on the Class page, nothing stored.
@@ -109,14 +109,14 @@ def test_review_without_a_photo_has_no_line(app, lecturer):
 def test_bad_photo_tc29(app, lecturer, data):
     make_class(app, 3)
     reply = upload(lecturer, data)
-    assert reply.status_code == 400 and "The photo must be an image of at most 10 MB." in reply.text
+    assert reply.status_code == 400 and "יש להעלות תמונה בגודל של עד 10 MB." in reply.text
     assert rows(app) == []
 
 
 def test_upload_without_a_file_tc29(app, lecturer):
     make_class(app, 3)
     reply = lecturer.post("/class/photo")
-    assert reply.status_code == 400 and "The photo must be an image of at most 10 MB." in reply.text
+    assert reply.status_code == 400 and "יש להעלות תמונה בגודל של עד 10 MB." in reply.text
     assert rows(app) == []
 
 
@@ -125,7 +125,7 @@ def test_counter_fails_tc30(app, lecturer, counter):
     make_class(app, 3)
     counter.error = RuntimeError("model")
     reply = upload(lecturer)
-    assert reply.status_code == 400 and "Counting failed. No count was stored." in reply.text
+    assert reply.status_code == 400 and "הספירה נכשלה. לא נשמרה ספירה." in reply.text
     assert rows(app) == []
 
 
@@ -136,14 +136,14 @@ def test_gap_without_flags_tc32(app, lecturer, counter):
     counter.number = 5
     upload(lecturer)
     page = lecturer.get("/class/review").text
-    assert "Marks 10, counted 5, gap 5." in page
+    assert "סימונים: 10, נספרו: 5, פער: 5." in page
     assert table_part(page) == before
 
 
 # TC-66: the upload needs a closed window.
 def test_no_class_today_tc66(app, lecturer):
     reply = upload(lecturer)
-    assert reply.status_code == 400 and "Start class first." in reply.text
+    assert reply.status_code == 400 and "יש להתחיל שיעור קודם." in reply.text
     assert rows(app) == []
 
 
@@ -153,7 +153,7 @@ def test_before_close_tc66(app, lecturer, opened):
     if opened:
         app.state.attendance.open_window(session)
     reply = upload(lecturer)
-    assert reply.status_code == 400 and "Close attendance first." in reply.text
+    assert reply.status_code == 400 and "יש לסגור קודם את הנוכחות." in reply.text
     assert rows(app) == []
 
 

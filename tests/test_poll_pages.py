@@ -8,8 +8,8 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 
 NOON = datetime(2026, 11, 27, 10, 0, 0, tzinfo=timezone.utc)
-NO_QUESTION = "No question now. Refresh when the lecturer announces one"
-THANKS = "Thanks. When the lecturer closes the poll, refresh to see the result"
+NO_QUESTION = "אין כרגע שאלה. יש לרענן כשהמרצה יודיע/תודיע על שאלה"
+THANKS = "תודה. אחרי סגירת הסקר, יש לרענן כדי לראות את התוצאה"
 FORM = {"question": "Which one is LIFO?", "option1": "Stack", "option2": "", "option3": "Queue", "option4": "",
         "correct": "1"}
 
@@ -79,34 +79,34 @@ def test_the_student_sees_the_question_and_answers_tc59(app, student, lecturer, 
     assert (reply.status_code, reply.headers["location"]) == (303, "/c?answered=1")
     after = student.get("/c?answered=1").text
     assert THANKS in after and 'action="/c/answer"' not in after
-    assert "Correct" not in after and "Right answer" not in after
+    assert "תשובה נכונה" not in after and "התשובה הנכונה" not in after
 
 
 def test_a_second_visit_or_answer_says_you_answered_tc61(app, student, lecturer, started):
     start_poll(lecturer)
     student.get("/c")
     answer(student, app, 0)
-    assert "You answered" in student.get("/c").text
+    assert "כבר נשלחה תשובה" in student.get("/c").text
     reply = answer(student, app, 1)
     assert (reply.status_code, reply.headers["location"]) == (303, "/c")
     assert len(rows(app, "poll_answers")) == 1
 
 
-@pytest.mark.parametrize("option, word", [(0, "Correct"), (1, "Wrong")])
+@pytest.mark.parametrize("option, word", [(0, "תשובה נכונה"), (1, "תשובה שגויה")])
 def test_after_close_the_student_sees_correct_or_wrong_tc62(app, student, lecturer, started, option, word):
     start_poll(lecturer)
     student.get("/c")
     answer(student, app, option)
     close(lecturer, app)
     page = student.get("/c").text
-    assert f">{word}<" in page and "Right answer:" in page and "Stack" in page
+    assert f">{word}<" in page and "התשובה הנכונה:" in page and "Stack" in page
 
 
 def test_a_student_who_did_not_answer_sees_the_right_answer_tc62(app, student, lecturer, started):
     start_poll(lecturer)
     close(lecturer, app)
     page = student.get("/c").text
-    assert "Right answer:" in page and ">Wrong<" not in page and ">Correct<" not in page
+    assert "התשובה הנכונה:" in page and ">תשובה שגויה<" not in page and ">תשובה נכונה<" not in page
 
 
 def test_without_a_correct_option_the_student_sees_the_distribution_tc62(app, student, lecturer, started):
@@ -114,16 +114,16 @@ def test_without_a_correct_option_the_student_sees_the_distribution_tc62(app, st
     answer(student, app, 1)
     close(lecturer, app)
     page = student.get("/c").text
-    assert "Stack: 0" in page and "Queue: 1" in page and "Right answer:" not in page
+    assert "Stack: 0" in page and "Queue: 1" in page and "התשובה הנכונה:" not in page
 
 
 def test_a_late_or_wrong_answer_says_not_accepted_tc62(app, student, lecturer, started):
     start_poll(lecturer)
     reply = answer(student, app, 7)
-    assert reply.status_code == 400 and "Not accepted." in reply.text
+    assert reply.status_code == 400 and "התשובה לא התקבלה." in reply.text
     close(lecturer, app)
     reply = answer(student, app, 0)
-    assert reply.status_code == 400 and "Not accepted." in reply.text
+    assert reply.status_code == 400 and "התשובה לא התקבלה." in reply.text
     assert rows(app, "poll_answers") == []
 
 
@@ -131,7 +131,7 @@ def test_an_answer_with_no_session_today_stores_nothing(app, student, lecturer, 
     start_poll(lecturer)
     app.state.clock.set(NOON + timedelta(days=1))
     reply = answer(student, app, 0)
-    assert reply.status_code == 400 and "Class has not started" in reply.text
+    assert reply.status_code == 400 and "השיעור לא התחיל" in reply.text
     assert rows(app, "poll_answers") == []
 
 
@@ -149,14 +149,14 @@ def test_the_answer_row_has_no_device_or_student_tc63(app, student, lecturer, st
 def test_start_with_no_session_today_says_start_class_first_tc64(app, lecturer, started):
     app.state.clock.set(NOON + timedelta(days=1))
     reply = lecturer.post("/polls/start", data=FORM)
-    assert reply.status_code == 400 and "Start class first." in reply.text
+    assert reply.status_code == 400 and "יש להתחיל שיעור קודם." in reply.text
     assert rows(app, "polls") == []
 
 
 @pytest.mark.parametrize("changes", [{"question": "  "}, {"option3": ""}, {"correct": "2"}, {"correct": "abc"}])
 def test_a_bad_form_shows_the_error_tc56(app, lecturer, started, changes):
     reply = lecturer.post("/polls/start", data={**FORM, **changes})
-    assert reply.status_code == 400 and "Write a question and 2 to 4 options." in reply.text
+    assert reply.status_code == 400 and "יש לכתוב שאלה ובין 2 ל-4 אפשרויות." in reply.text
     assert rows(app, "polls") == []
 
 
@@ -164,15 +164,15 @@ def test_while_open_the_lecturer_sees_only_the_number_of_answers_tc65(app, stude
     start_poll(lecturer)
     answer(student, app, 0)
     page = lecturer.get("/polls").text
-    assert "Which one is LIFO?" in page and '<strong id="answered">1</strong> answered' in page
-    assert "Votes" not in page and "Right:" not in page and "Wrong:" not in page and "Correct answer" not in page
+    assert "Which one is LIFO?" in page and "תשובות: <strong id=\"answered\">1</strong>" in page
+    assert "קולות" not in page and "נכונות:" not in page and "שגויות:" not in page and "התשובה הנכונה" not in page
     assert lecturer.get("/polls/state").json() == {"open": True, "answered": 1}
 
 
 def test_the_open_poll_page_has_refresh_offline_and_close_tc58(app, lecturer, started):
     start_poll(lecturer)
     page = lecturer.get("/polls").text
-    for part in ("Refresh now", "Offline", "/polls/state", "20000", 'action="/polls/close"'):
+    for part in ("רענון", "אין חיבור", "/polls/state", "20000", 'action="/polls/close"'):
         assert part in page
 
 
@@ -182,8 +182,8 @@ def test_after_close_the_lecturer_sees_votes_and_right_wrong_tc59(app, student, 
     answer(browser(app), app, 1)
     close(lecturer, app)
     page = lecturer.get("/polls").text
-    assert "Votes" in page and "Correct answer" in page
-    assert "Right: <strong>1</strong>" in page and "Wrong: <strong>1</strong>" in page
+    assert "קולות" in page and "התשובה הנכונה" in page
+    assert "נכונות: <strong>1</strong>" in page and "שגויות: <strong>1</strong>" in page
     assert "/polls/state" not in page  # a closed poll is not polled
     assert lecturer.get("/polls/state").json()["votes"] == [1, 1]
 

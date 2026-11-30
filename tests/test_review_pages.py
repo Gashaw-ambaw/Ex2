@@ -75,7 +75,7 @@ def test_review_page_needs_login_tc42(client):
 
 def test_review_without_a_class(lecturer):
     reply = lecturer.get("/class/review")
-    assert reply.status_code == 200 and "No class yet." in reply.text
+    assert reply.status_code == 200 and "עדיין אין שיעור." in reply.text
     assert 'href="/class/review"' in reply.text  # the nav link
 
 
@@ -83,13 +83,13 @@ def test_flagged_row_comes_first_and_is_highlighted_tc33(app, lecturer):
     marked_class(app)
     table = table_part(lecturer.get("/class/review").text)
     assert table.index("Ron Cohen") < table.index("Dana Levi")
-    assert table.count('class="flagged"') == 1 and "location" in table
+    assert table.count('class="flagged"') == 1 and "מיקום" in table
 
 
 def test_flags_without_a_mark_are_one_line(app, lecturer):
     marked_class(app)
     text = lecturer.get("/class/review").text
-    assert "Flags without a mark:" in text and "Avi Mor (device_reuse)" in text
+    assert "דגלים בלי סימון:" in text and "Avi Mor (מכשיר שסימן גם אחרים)" in text
     assert "Avi Mor" not in table_part(text)
 
 
@@ -97,7 +97,7 @@ def test_review_shows_a_class_of_an_earlier_day(app, lecturer):
     marked_class(app)
     app.state.clock.set(NOON + timedelta(days=1))
     text = lecturer.get("/class/review").text
-    assert "Class of 2026-11-24" in text and "Dana Levi" in text
+    assert "שיעור בתאריך 2026-11-24" in text and "Dana Levi" in text
 
 
 def test_unverified_and_back_tc33_tc34(app, lecturer):
@@ -128,7 +128,7 @@ def test_add_a_mark_by_hand_tc35(app, lecturer):
 def test_add_a_marked_student_says_so_tc37(app, lecturer):
     marked_class(app)
     reply = lecturer.post("/class/review/add", data={"roster_id": entry_id(app, DANA)})
-    assert reply.status_code == 400 and "Already marked at 14:00." in reply.text
+    assert reply.status_code == 400 and "הנוכחות כבר סומנה בשעה 14:00." in reply.text
     assert len(marks(app)) == 2
 
 
@@ -160,5 +160,5 @@ def test_export_error_keeps_the_table_tc41(app, lecturer, monkeypatch):
 
     monkeypatch.setattr(app.state.attendance, "export_csv", broken)
     reply = lecturer.post("/class/review/export")
-    assert reply.status_code == 500 and "Export failed. Try again." in reply.text
+    assert reply.status_code == 500 and "הייצוא נכשל. יש לנסות שוב." in reply.text
     assert "Dana Levi" in table_part(reply.text) and len(marks(app)) == 2

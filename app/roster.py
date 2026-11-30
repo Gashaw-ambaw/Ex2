@@ -58,37 +58,37 @@ class RosterService:
             # utf-8-sig drops the BOM if the file has one.
             text = data.decode("utf-8-sig")
         except UnicodeDecodeError:
-            return _fail("The file is not UTF-8. Save the Moodle export as CSV (UTF-8).")
+            return _fail("הקובץ אינו בקידוד UTF-8. יש לשמור את הייצוא מ-Moodle כ-CSV (UTF-8).")
         reader = csv.DictReader(io.StringIO(text))
         if not reader.fieldnames:
-            return _fail("The file is empty.")
+            return _fail("הקובץ ריק.")
         missing = [name for name in HEADERS.values() if name not in reader.fieldnames]
         if missing:
             return _fail(
-                "Missing column: " + ", ".join(missing)
-                + ". Expected headers: " + ", ".join(HEADERS.values()) + "."
+                "חסרה עמודה: " + ", ".join(missing)
+                + ". הכותרות הנדרשות: " + ", ".join(HEADERS.values()) + "."
             )
         rows = []
         for number, line in enumerate(reader, start=2):  # line 1 is the header
             row = {key: (line.get(name) or "") for key, name in HEADERS.items()}
             if not row["email"].strip():
-                return _fail(f"Line {number} has no email.")
+                return _fail(f"בשורה {number} חסר מייל.")
             rows.append(row)
         if not rows:
-            return _fail("The file has no students.")
+            return _fail("אין סטודנטים בקובץ.")
         rows = _clean(rows)
         duplicates = _duplicates(rows)
         if duplicates:
-            return _fail("Duplicate emails: " + ", ".join(duplicates))
+            return _fail("מיילים כפולים: " + ", ".join(duplicates))
         return RosterPreview(rows=rows)
 
     def save(self, rows):
         # The rows come back from a browser form, so they are cleaned and checked again.
         rows = _clean(rows)
         if not rows:
-            raise ValueError("No students to save.")
+            raise ValueError("אין סטודנטים לשמירה.")
         if _duplicates(rows):
-            raise ValueError("Duplicate emails: " + ", ".join(_duplicates(rows)))
+            raise ValueError("מיילים כפולים: " + ", ".join(_duplicates(rows)))
         now = self._clock.now_iso()
         # One transaction: either the whole roster is replaced or nothing changes.
         with closing(self._db.connect()) as conn, conn:
@@ -123,13 +123,13 @@ class RosterService:
         """Add one student by hand (UC-05 5a). An inactive entry with the same email comes back (D32)."""
         first, last, email = first_name.strip(), last_name.strip(), email.strip().lower()
         if not first or not last or not email:
-            raise ValueError("First name, last name and email are required.")
+            raise ValueError("חובה למלא שם פרטי, שם משפחה ומייל.")
         if not _valid_email(email):
-            raise ValueError("The email is not valid.")
+            raise ValueError("המייל אינו תקין.")
         with closing(self._db.connect()) as conn, conn:
             row = conn.execute("SELECT * FROM roster_entries WHERE email = ?", (email,)).fetchone()
             if row is not None and row["active"]:
-                raise ValueError("This email is already on the roster.")
+                raise ValueError("המייל הזה כבר ברשימה.")
             if row is not None:
                 conn.execute(
                     "UPDATE roster_entries SET first_name = ?, last_name = ?, active = 1 WHERE id = ?",
@@ -147,11 +147,11 @@ class RosterService:
         """Change the email of one entry (UC-05 5c), for example when the roster email is not a Google account."""
         email = email.strip().lower()
         if not _valid_email(email):
-            raise ValueError("The email is not valid.")
+            raise ValueError("המייל אינו תקין.")
         with closing(self._db.connect()) as conn, conn:
             if conn.execute("SELECT 1 FROM roster_entries WHERE id = ?", (entry_id,)).fetchone() is None:
-                raise ValueError("No such roster entry.")
+                raise ValueError("הרשומה לא נמצאה ברשימה.")
             try:
                 conn.execute("UPDATE roster_entries SET email = ? WHERE id = ?", (email, entry_id))
             except sqlite3.IntegrityError:
-                raise ValueError("This email belongs to another roster entry.") from None
+                raise ValueError("המייל הזה שייך לרשומה אחרת ברשימה.") from None

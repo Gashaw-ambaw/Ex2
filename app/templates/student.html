@@ -1,8 +1,8 @@
 {#- Student attendance message page: a result or an error, with an optional link or button. -#}
 {% extends "base.html" %}
-{% block title %}Attendance{% endblock %}
+{% block title %}נוכחות{% endblock %}
 {% block content %}
-<h1>Attendance</h1>
+<h1>נוכחות</h1>
 <p>{{ message }}</p>
 {% if link %}<p><a href="{{ link[1] }}">{{ link[0] }}</a></p>{% endif %}
 {% if button %}

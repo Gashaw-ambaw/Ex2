@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 
 NOON = datetime(2026, 11, 27, 10, 0, 0, tzinfo=timezone.utc)
-NOT_STARTED = "Class has not started"
+NOT_STARTED = "השיעור לא התחיל"
 
 
 @pytest.fixture
@@ -55,7 +55,7 @@ def test_a_sent_comment_shows_sent_and_appears_in_the_own_list_tc47(app, student
     reply = send(student, "Please repeat")
     assert (reply.status_code, reply.headers["location"]) == (303, "/c?sent=1")
     page = student.get(reply.headers["location"]).text
-    assert "Sent" in page and "Please repeat" in page
+    assert "נשלח" in page and "Please repeat" in page
 
 
 def test_another_browser_does_not_see_the_comment_tc47(app, student, started):
@@ -84,10 +84,10 @@ def test_a_refused_comment_keeps_the_text_tc49(app, student, started):
     long_text = "x" * 301
     reply = send(student, long_text)
     assert reply.status_code == 400
-    assert "Write 1 to 300 characters." in reply.text and long_text in reply.text
+    assert "יש לכתוב בין 1 ל-300 תווים." in reply.text and long_text in reply.text
     send(student, "first")
     reply = send(student, "too soon")
-    assert "Wait a moment." in reply.text and "too soon</textarea>" in reply.text
+    assert "יש להמתין רגע." in reply.text and "too soon</textarea>" in reply.text
 
 
 def test_comment_text_is_shown_as_text_not_html_tc47(app, student, started):
@@ -128,7 +128,7 @@ def test_the_class_link_page_shows_the_fixed_qr_and_the_link_tc63(app, lecturer,
 
 def test_the_comments_page_has_refresh_and_offline_tc52(app, lecturer):
     page = lecturer.get("/comments").text
-    assert "Refresh now" in page and "Offline" in page and "/comments/state" in page
+    assert "רענון" in page and "אין חיבור" in page and "/comments/state" in page
     assert "20000" in page  # REFRESH_SEC
 
 

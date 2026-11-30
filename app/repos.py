@@ -14,6 +14,7 @@ from urllib.parse import unquote, urlsplit
 from app.clock import ISRAEL
 from app.github import Limited, NotFound, clean_url
 from app.jobs import AlreadyRunning
+from app.labels import label
 
 KIND = "class_review"
 DEFAULT_CHECKLIST = (
@@ -24,17 +25,17 @@ DEFAULT_CHECKLIST = (
     "Test strategy: testing.md | 3-5\n"
     "Experiment report: experiment.md | 3-5"
 )
-BAD_LINE = "Line {} is not valid. Use: Topic: filename | min-max"
-EMPTY_LIST = "The list is empty."
-BAD_LINK = "The link is not valid. Use: https://github.com/owner/repo"
-WAIT = "Wait a moment, then try again."
-TOMORROW = "Try again tomorrow."
-LATER = "Try again in about an hour."
+BAD_LINE = "שורה {} אינה תקינה. המבנה: \u2066Topic: filename | min-max\u2069"
+EMPTY_LIST = "הרשימה ריקה."
+BAD_LINK = "הקישור אינו תקין. המבנה: \u2066https://github.com/owner/repo\u2069"
+WAIT = "יש להמתין רגע ולנסות שוב."
+TOMORROW = "יש לנסות שוב מחר."
+LATER = "יש לנסות שוב בעוד כשעה."
 CSV_MAX_BYTES = 1024 * 1024
-BAD_CSV = "The file must be a CSV file of at most 1 MB."
-NO_COLUMN = "No GitHub link column found."
-NO_LINKS = "No links. Upload the file again."
-RUNNING = "A class review is already running."
+BAD_CSV = "יש להעלות קובץ CSV בגודל של עד 1 MB."
+NO_COLUMN = "לא נמצאה עמודת קישורים ל-GitHub."
+NO_LINKS = "אין קישורים. יש להעלות את הקובץ שוב."
+RUNNING = "בדיקה כיתתית כבר רצה."
 PRIVATE = "private or not found"
 NOT_CHECKED = "not checked: GitHub limit, run again in about an hour"
 NO_README = "no README"
@@ -321,8 +322,8 @@ class RepoReviewService:
             for item in json.loads(row["layer1_json"] or "[]"):
                 counts.setdefault(item["filename"].lower(), Counter())[item["status"]] += 1
         return {
-            name: ", ".join(f"{found[s]} {s}" for s in STATUSES if found[s])
-            + f" ({found.total()} repo{'' if found.total() == 1 else 's'})"
+            name: ", ".join(f"{label(s)}: {found[s]}" for s in STATUSES if found[s])
+            + f" (מאגרים: {found.total()})"
             for name, found in counts.items()
         }
 
@@ -339,7 +340,7 @@ class RepoReviewService:
         for row in results:
             # The status with the size, for example "too long (5.8 KB)". A missing file has no size.
             statuses = {
-                i["filename"].lower(): i["status"] if i["kb"] is None else f"{i['status']} ({i['kb']:.1f} KB)"
+                i["filename"].lower(): label(i["status"]) if i["kb"] is None else f"{label(i['status'])} ({i['kb']:.1f} KB)"
                 for i in json.loads(row["layer1_json"] or "[]")
             }
             rows.append({

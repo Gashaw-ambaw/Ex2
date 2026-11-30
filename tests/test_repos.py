@@ -22,8 +22,8 @@ from app.repos import (
 SAMPLES = Path(__file__).parent.parent / "sample_data"
 NOON = datetime(2026, 11, 28, 12, 0, 0, tzinfo=timezone.utc)
 LINK = "https://github.com/some-user/repo-a"
-BAD_CSV = "The file must be a CSV file of at most 1 MB."
-NO_COLUMN = "No GitHub link column found."
+BAD_CSV = "יש להעלות קובץ CSV בגודל של עד 1 MB."
+NO_COLUMN = "לא נמצאה עמודת קישורים ל-GitHub."
 HEADER = ["Timestamp", "Email Address", "", "",
           "Link to your Ex1 repository (@ Github) For example: https://github.com/example/",
           "Additional materials (optional)"]
@@ -108,7 +108,7 @@ def csv_row(link, extra=""):
 
 # TC-83 through the service: an invalid link counts nothing (UC-11 1a).
 def test_invalid_link_tc83(service, db, github):
-    with pytest.raises(ValueError, match="The link is not valid"):
+    with pytest.raises(ValueError, match="הקישור אינו תקין"):
         service.student_report("anon-1", "https://gitlab.com/a/b")
     assert report_count(db) == 0 and github.calls == []
 
@@ -117,7 +117,7 @@ def test_invalid_link_tc83(service, db, github):
 def test_wait_a_moment_tc84(service, db, clock, github):
     service.student_report("anon-1", LINK)
     clock.set(NOON + timedelta(seconds=59))
-    with pytest.raises(ValueError, match="Wait a moment"):
+    with pytest.raises(ValueError, match="יש להמתין רגע"):
         service.student_report("anon-1", LINK)
     assert report_count(db) == 1 and len(github.calls) == 2
     service.student_report("anon-2", LINK)
@@ -131,12 +131,12 @@ def test_daily_cap_tc84(service, db, clock, github):
     for number in range(50):
         service.student_report(f"anon-{number}", LINK)
     calls = len(github.calls)
-    with pytest.raises(ValueError, match="Try again tomorrow"):
+    with pytest.raises(ValueError, match="יש לנסות שוב מחר"):
         service.student_report("anon-new", LINK)
     assert report_count(db) == 50 and len(github.calls) == calls
     # 21:59 UTC is 23:59 in Israel: still the same day. 22:00 UTC is the next day.
     clock.set(datetime(2026, 11, 28, 21, 59, 0, tzinfo=timezone.utc))
-    with pytest.raises(ValueError, match="Try again tomorrow"):
+    with pytest.raises(ValueError, match="יש לנסות שוב מחר"):
         service.student_report("anon-new", LINK)
     clock.set(datetime(2026, 11, 28, 22, 0, 0, tzinfo=timezone.utc))
     service.student_report("anon-new", LINK)
@@ -148,7 +148,7 @@ def test_window_not_moved_by_refusals_tc84(service, db, clock):
     service.student_report("anon-1", LINK)
     for seconds in (10, 40, 59):
         clock.set(NOON + timedelta(seconds=seconds))
-        with pytest.raises(ValueError, match="Wait a moment"):
+        with pytest.raises(ValueError, match="יש להמתין רגע"):
             service.student_report("anon-1", LINK)
     assert rows(db, "SELECT anon_id, created_at FROM f5_reports") == [("anon-1", "2026-11-28T12:00:00+00:00")]
     clock.set(NOON + timedelta(seconds=61))
@@ -166,7 +166,7 @@ def test_private_repo_tc85(service, llm):
 # TC-85: GitHub limits or is down (UC-11 3b).
 def test_github_limit_tc85(service, github, llm):
     github.limited.add("some-user/repo-a")
-    with pytest.raises(ValueError, match="Try again in about an hour"):
+    with pytest.raises(ValueError, match="יש לנסות שוב בעוד כשעה"):
         service.student_report("anon-1", LINK)
     assert llm.calls == []
 
@@ -287,14 +287,14 @@ def test_comparison_tc89(service, github, db):
                                 "https://github.com/u/private"])
     report = service.student_report("anon-1", LINK)
     assert [item["counts"] for item in report["files"]] == [
-        "2 ok, 1 too short (3 repos)",
-        "1 ok, 1 too long, 1 missing (3 repos)",
+        "תקין: 2, קצר מדי: 1 (מאגרים: 3)",
+        "תקין: 1, ארוך מדי: 1, חסר: 1 (מאגרים: 3)",
     ]
     # A newer run that is not finished is not used.
     with closing(db.connect()) as conn, conn:
         conn.execute("INSERT INTO jobs (kind, status, boot_id, created_at) VALUES "
                      "('class_review', 'running', 'boot-a', '2026-11-28T12:00:00+00:00')")
-    assert service.class_counts()["readme.md"] == "2 ok, 1 too short (3 repos)"
+    assert service.class_counts()["readme.md"] == "תקין: 2, קצר מדי: 1 (מאגרים: 3)"
 
 
 # TC-90: only the limit counter is stored for a student report.
@@ -332,12 +332,12 @@ def test_save_checklist_tc91(service, db):
 def test_bad_line_tc91(service, db, line):
     with pytest.raises(ValueError) as error:
         service.save_checklist("Readme: README.md | 3-5\n" + line)
-    assert str(error.value) == "Line 2 is not valid. Use: Topic: filename | min-max"
+    assert str(error.value) == "שורה 2 אינה תקינה. המבנה: \u2066Topic: filename | min-max\u2069"
     assert rows(db, "SELECT COUNT(*) FROM checklist") == [(0,)]
 
 
 def test_empty_checklist_tc91(service):
-    with pytest.raises(ValueError, match="The list is empty."):
+    with pytest.raises(ValueError, match="הרשימה ריקה."):
         service.save_checklist(" \n\n")
 
 
@@ -416,12 +416,12 @@ def test_one_class_review_tc93(db, clock, settings, github, llm):
     jobs = JobRunner(db, clock, "boot-a", spawn=lambda work: None)
     service = RepoReviewService(db, clock, settings, jobs, llm, github)
     service.start_class_review([LINK])
-    with pytest.raises(ValueError, match="A class review is already running."):
+    with pytest.raises(ValueError, match="בדיקה כיתתית כבר רצה."):
         service.start_class_review([LINK])
 
 
 def test_class_review_needs_links_tc93(service, db):
-    with pytest.raises(ValueError, match="No links. Upload the file again."):
+    with pytest.raises(ValueError, match="אין קישורים. יש להעלות את הקובץ שוב."):
         service.start_class_review(["https://evil.test/a/b"])
     assert rows(db, "SELECT COUNT(*) FROM jobs") == [(0,)]
 
@@ -435,9 +435,9 @@ def test_overview_tc93(service, github):
     overview = service.overview()
     assert overview["job"]["status"] == "done"
     assert [(i["filename"], i["counts"]) for i in overview["items"]] == [
-        ("README.md", "1 ok (1 repo)"), ("other.md", None)
+        ("README.md", "תקין: 1 (מאגרים: 1)"), ("other.md", None)
     ]
     first, second = overview["rows"]
-    assert first["statuses"] == ["ok (3.9 KB)", "-"] and first["repo"] == "some-user/repo-a"
+    assert first["statuses"] == ["תקין (3.9 KB)", "-"] and first["repo"] == "some-user/repo-a"
     assert second["statuses"] == ["-", "-"] and second["flags"] == "private or not found"
     assert second["remarks"] is None

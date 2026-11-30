@@ -1,31 +1,31 @@
 {#- Lecturer Roster page: upload the CSV file, add a student, change an email. -#}
 {% extends "base.html" %}
-{% block title %}Roster{% endblock %}
+{% block title %}רשימת סטודנטים{% endblock %}
 {% block content %}
-<h1>Roster</h1>
-{% if saved %}<p class="ok">Roster saved: {{ saved }} students.</p>{% endif %}
+<h1>רשימת סטודנטים</h1>
+{% if saved %}<p class="ok">הרשימה נשמרה. סטודנטים: {{ saved }}.</p>{% endif %}
 {% if done %}<p class="ok">{{ done }}</p>{% endif %}
 {% for error in errors %}<p class="error">{{ error }}</p>{% endfor %}
-<p>Active students: <strong>{{ active_count }}</strong></p>
-<p>Upload the Moodle participants export (CSV, UTF-8). A new file replaces the roster.</p>
+<p>סטודנטים פעילים: <strong>{{ active_count }}</strong></p>
+<p>יש להעלות את קובץ המשתתפים מ-Moodle (CSV, UTF-8). קובץ חדש מחליף את הרשימה.</p>
 <form method="post" action="/roster/upload" enctype="multipart/form-data" class="pair">
   <input type="file" name="file" accept=".csv,text/csv" required>
-  <button type="submit">Upload and preview</button>
+  <button type="submit">העלאה ותצוגה מקדימה</button>
 </form>
 
-<h2>Add a student</h2>
+<h2>הוספת סטודנט/ית</h2>
 <form method="post" action="/roster/add">
-  <input type="text" name="first_name" placeholder="First name" required>
-  <input type="text" name="last_name" placeholder="Last name" required>
-  <input type="email" name="email" placeholder="Email" required>
-  <button type="submit" class="secondary">Add student</button>
+  <input type="text" name="first_name" placeholder="שם פרטי" required>
+  <input type="text" name="last_name" placeholder="שם משפחה" required>
+  <input type="email" name="email" placeholder="מייל" required>
+  <button type="submit" class="secondary">הוספה</button>
 </form>
 
-<h2>Change an email</h2>
-<p>For a student whose roster email is not a Google account.</p>
+<h2>שינוי מייל</h2>
+<p>כשהמייל ברשימה אינו חשבון Google.</p>
 <form method="post" action="/roster/email">
-  <input type="email" name="current_email" placeholder="Current email" required>
-  <input type="email" name="new_email" placeholder="New email" required>
-  <button type="submit" class="secondary">Change email</button>
+  <input type="email" name="current_email" placeholder="המייל הנוכחי" required>
+  <input type="email" name="new_email" placeholder="המייל החדש" required>
+  <button type="submit" class="secondary">שינוי מייל</button>
 </form>
 {% endblock %}

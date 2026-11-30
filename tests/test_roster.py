@@ -179,7 +179,7 @@ def test_add_entry_creates_a_manual_active_entry(roster, db):
 
 def test_add_entry_refuses_an_active_duplicate(roster, db):
     roster.add_entry("Dana", "Levi", "dana@example.com")
-    with pytest.raises(ValueError, match="already"):
+    with pytest.raises(ValueError, match="כבר ברשימה"):
         roster.add_entry("Other", "Name", "DANA@example.com")
     assert entries(db) == {"dana@example.com": ("Dana", "Levi", 1)}
 
@@ -225,7 +225,7 @@ def test_edit_email_to_the_same_email_is_fine(roster):
 def test_edit_email_refuses_an_email_of_another_entry(roster):
     roster.add_entry("A", "A", "a@example.com")
     b = roster.add_entry("B", "B", "b@example.com")
-    with pytest.raises(ValueError, match="another"):
+    with pytest.raises(ValueError, match="לרשומה אחרת"):
         roster.edit_email(b["id"], "a@example.com")
     assert roster.find_by_email("b@example.com")["id"] == b["id"]
 
@@ -239,5 +239,5 @@ def test_edit_email_refuses_a_bad_email(roster, email):
 
 
 def test_edit_email_of_an_unknown_entry_fails(roster):
-    with pytest.raises(ValueError, match="No such"):
+    with pytest.raises(ValueError, match="לא נמצאה"):
         roster.edit_email(999, "a@example.com")

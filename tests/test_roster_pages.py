@@ -55,12 +55,12 @@ def test_upload_and_confirm_need_login(client):
 def test_right_password_opens_the_roster_page(logged_in):
     page = logged_in.get("/roster")
     assert page.status_code == 200
-    assert "Roster" in page.text
+    assert "רשימת סטודנטים" in page.text
 
 
 def test_wrong_password_shows_a_message_and_no_access(client):
     reply = client.post("/login", data={"password": "nope"})
-    assert reply.status_code == 200 and "Wrong password" in reply.text
+    assert reply.status_code == 200 and "סיסמה שגויה" in reply.text
     assert client.get("/roster").status_code == 303
 
 
@@ -68,9 +68,9 @@ def test_wrong_password_shows_a_message_and_no_access(client):
 def test_lockout_after_five_wrong_attempts(client):
     for _ in range(5):
         reply = client.post("/login", data={"password": "nope"})
-    assert "locked" in reply.text.lower()
+    assert "הכניסה ננעלה" in reply.text
     reply = client.post("/login", data={"password": "test-password"})
-    assert reply.status_code == 200 and "locked" in reply.text.lower()
+    assert reply.status_code == 200 and "הכניסה ננעלה" in reply.text
     assert client.get("/roster").status_code == 303
 
 

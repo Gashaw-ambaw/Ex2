@@ -9,7 +9,7 @@ from app.main import create_app
 
 NOON = datetime(2026, 11, 28, 12, 0, 0, tzinfo=timezone.utc)
 VTT = b"WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nHello class.\n"
-HINT = "Upload a VTT or txt transcript."
+HINT = "יש להעלות תמלול VTT או txt."
 REFRESH = '<meta http-equiv="refresh" content="20">'
 
 
@@ -84,9 +84,9 @@ def test_needs_login_tc76(app):
 
 
 def test_no_class_tc76(app, lecturer):
-    assert "Start class first." in lecturer.get("/summary").text
+    assert "יש להתחיל שיעור קודם." in lecturer.get("/summary").text
     reply = upload(lecturer)
-    assert reply.status_code == 400 and "Start class first." in reply.text
+    assert reply.status_code == 400 and "יש להתחיל שיעור קודם." in reply.text
     assert count(app, "jobs") == 0
 
 
@@ -95,9 +95,9 @@ def test_no_key_tc76(settings):
     app.state.attendance.start_class()
     lecturer = sign_in(app)
     page = lecturer.get("/summary").text
-    assert "Summary is not set up." in page and 'action="/summary"' not in page
+    assert "הסיכום אינו מוגדר." in page and 'action="/summary"' not in page
     reply = upload(lecturer)
-    assert reply.status_code == 400 and "Summary is not set up." in reply.text
+    assert reply.status_code == 400 and "הסיכום אינו מוגדר." in reply.text
     assert count(app, "jobs") == 0
 
 
@@ -105,7 +105,7 @@ def test_form_and_menu_tc76(app, lecturer):
     app.state.attendance.start_class()
     page = lecturer.get("/summary").text
     assert 'action="/summary"' in page and HINT in page and REFRESH not in page
-    assert '<a href="/summary">Summary</a>' in page
+    assert "<a href=\"/summary\">סיכום</a>" in page
 
 
 def test_upload_then_summary_tc76(app, lecturer):
@@ -114,7 +114,7 @@ def test_upload_then_summary_tc76(app, lecturer):
     assert reply.status_code == 303 and reply.headers["location"] == "/summary"
     page = lecturer.get("/summary").text
     assert "A short &lt;summary&gt;." in page and REFRESH not in page
-    assert "Failed" not in page
+    assert "נכשלה" not in page
 
 
 def test_processing_tc76(app, lecturer, spawn):
@@ -122,9 +122,9 @@ def test_processing_tc76(app, lecturer, spawn):
     spawn.hold = True
     upload(lecturer)
     page = lecturer.get("/summary").text
-    assert "Processing" in page and REFRESH in page and 'action="/summary"' not in page
+    assert "בעיבוד" in page and REFRESH in page and 'action="/summary"' not in page
     reply = upload(lecturer)
-    assert reply.status_code == 400 and "A summary is already running." in reply.text
+    assert reply.status_code == 400 and "סיכום כבר בהכנה." in reply.text
 
 
 def test_latest_session_tc76(app, lecturer):
@@ -142,7 +142,7 @@ def test_bad_file_tc70(app, lecturer, data, name):
     app.state.attendance.start_class()
     reply = upload(lecturer, data, name)
     assert reply.status_code == 400
-    assert "The file must be a VTT or txt transcript of at most 2 MB." in reply.text
+    assert "יש להעלות תמלול VTT או txt בגודל של עד 2 MB." in reply.text
     assert count(app, "jobs") == 0 and count(app, "summaries") == 0
 
 
@@ -159,7 +159,7 @@ def test_failed_tc73(app, lecturer, llm):
     llm.error = RuntimeError("model down")
     assert upload(lecturer).status_code == 303
     page = lecturer.get("/summary").text
-    assert "Failed: upload again." in page and 'action="/summary"' in page
+    assert "הפעולה נכשלה. יש להעלות שוב." in page and 'action="/summary"' in page
     assert "model down" not in page and count(app, "summaries") == 0
 
 
@@ -169,7 +169,7 @@ def test_restart_tc75(app, lecturer, settings, llm, spawn):
     spawn.hold = True
     upload(lecturer)
     again = sign_in(make_app(settings, llm=llm, spawn=spawn))
-    assert "Failed: upload again." in again.get("/summary").text
+    assert "הפעולה נכשלה. יש להעלות שוב." in again.get("/summary").text
 
 
 # ---- Download as a PDF file (UC-10 s7). ----
@@ -192,10 +192,10 @@ def test_download_needs_login_tc78(app, lecturer):
 # TC-79: no session or no summary: 404 with a short message.
 def test_download_without_summary_tc79(app, lecturer):
     reply = lecturer.get(DOWNLOAD)
-    assert reply.status_code == 404 and reply.text == "No summary yet."
+    assert reply.status_code == 404 and reply.text == "עדיין אין סיכום."
     app.state.attendance.start_class()
     reply = lecturer.get(DOWNLOAD)
-    assert reply.status_code == 404 and reply.text == "No summary yet."
+    assert reply.status_code == 404 and reply.text == "עדיין אין סיכום."
 
 
 # TC-80: the file is a PDF with an ASCII file name.
@@ -223,7 +223,7 @@ def test_download_button_shown_tc81(app, lecturer):
     app.state.attendance.start_class()
     upload(lecturer)
     page = lecturer.get("/summary").text
-    assert BUTTON in page and "Download PDF" in page and "window.print" not in page
+    assert BUTTON in page and "הורדת PDF" in page and "window.print" not in page
 
 
 def test_titles_on_the_page_tc82(app, lecturer, llm):

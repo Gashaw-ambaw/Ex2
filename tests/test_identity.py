@@ -154,7 +154,7 @@ def test_verify_google_refuses_an_unverified_or_missing_email(db, clock, roster,
 # TC-16: the student cancels at Google.
 def test_verify_google_cancelled(db, clock, roster):
     google = FakeGoogle(error="access_denied")
-    with pytest.raises(ValueError, match="cancelled"):
+    with pytest.raises(ValueError, match="בוטלה"):
         asyncio.run(make(db, clock, roster, google).verify_google(None))
 
 
