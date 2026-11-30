@@ -85,7 +85,7 @@ A phone cannot reach `127.0.0.1`, so try the student flow on the deployed app. T
 
 ## Project structure
 
-`app/` code (routes in `main.py`, one module per component; `templates/` pages; `models/` head count model; `fonts/`) · `tests/` · `docs/` · `demo/` demo video · `sample_data/` synthetic files · `spikes/` early experiments.
+`app/` code (routes in `main.py`, one module per component; `templates/` pages; `models/` head count model; `fonts/`) · `tests/` · `docs/` · `sample_data/` synthetic files · `spikes/` early experiments.
 
 ## Deployment
 
