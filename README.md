@@ -8,8 +8,7 @@ Ex2 is a web app for one class: QR attendance with a photo head count, anonymous
 
 ## Demo video
 
-[Download the demo (4:15, 2.2 MB, Hebrew captions, no sound)](https://github.com/Gashaw-ambaw/Ex2/raw/main/demo/Ex2_demo.mp4). Recorded with demo data; external services are simulated.
-
+Recorded with demo data; external services are simulated.
 
 
 https://github.com/user-attachments/assets/f860e391-cd2c-4c0a-802f-8b4cca497afe
