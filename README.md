@@ -1,6 +1,6 @@
 # Ex2 – Web-based Teaching Tool
 
-Status: F1-F5 built and live-checked (26-28/11), with limits (docs/results.md). Deadline: Monday 30/11/2026, 23:59.
+Status: F1-F5 built and live-checked (26-30/11), with limits (docs/results.md). Deadline: Monday 30/11/2026, 23:59.
 
 ## What it is
 
@@ -49,18 +49,18 @@ Written in English, in Markdown.
 
 | Document | Status |
 |---|---|
-| [Decisions](docs/decisions.md) | In progress |
-| [Project plan](docs/project_plan.md) | Draft |
-| [Tools report](docs/tools_report.md) | Draft |
-| [SOW](docs/sow.md) | Draft |
-| [SRS](docs/srs.md) | Draft |
-| [Use cases](docs/use_cases.md) | Draft |
-| [SDD](docs/sdd.md) | Draft |
-| [EDD](docs/edd.md) | Draft |
-| [Test plan](docs/stp.md) | Draft (F1-F5) |
-| [Results](docs/results.md) | In progress |
-| [Test log](docs/test_log.md) | In progress |
-| [AI usage](AI_USAGE.md) | In progress |
+| [Decisions](docs/decisions.md) | Final (30/11) |
+| [Project plan](docs/project_plan.md) | Final (30/11) |
+| [Tools report](docs/tools_report.md) | Final (30/11) |
+| [SOW](docs/sow.md) | Final (30/11) |
+| [SRS](docs/srs.md) | Final (30/11) |
+| [Use cases](docs/use_cases.md) | Final (30/11) |
+| [SDD](docs/sdd.md) | Final (30/11) |
+| [EDD](docs/edd.md) | Final (30/11) |
+| [Test plan](docs/stp.md) | Final (30/11) |
+| [Results](docs/results.md) | Final (30/11) |
+| [Test log](docs/test_log.md) | Final (30/11) |
+| [AI usage](AI_USAGE.md) | Final (30/11) |
 
 ## Quick start, usage, tests
 
@@ -76,4 +76,4 @@ Environment variables (names only): `LECTURER_PASSWORD`, `SECRET_KEY`, `GOOGLE_C
 
 Usage: the lecturer signs in at `/login`, uploads a roster on Roster (`sample_data/roster.csv`), then Class → Start class → Open attendance and shows the QR. Students scan it with a phone; comments, polls and "Check my repo" are at `/c`.
 
-Tests: `.venv/Scripts/python -m pytest -q` (524 pass, 29/11/2026). Synthetic data only (`sample_data/`).
+Tests: `.venv/Scripts/python -m pytest -q` (545 pass, 30/11/2026). Synthetic data only (`sample_data/`).

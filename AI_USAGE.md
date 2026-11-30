@@ -49,3 +49,5 @@ Real roster and class photos were shown only in the planning chat to understand 
 | 29/11 | Claude Code, Claude (built-in browser) | Claude (built-in browser) ran the full-lecture summary check; doc edits | I supplied the transcript and its figures |
 | 29/11 | Claude Code | Summary download as PDF (tests first, code), Hebrew UI decision (D22), location wording (D9), doc edits | I ran the live checks and chose a server-side PDF |
 | 22/11 | Claude Code | STP draft (F1): strategy, 44 test cases, B11 table for the 32 F1 flows | Approved the plan; review of the STP text later |
+| 29/11 | Claude Code | Pico design, checklist row editor, UI size passes; tests first; measured page heights | Asked for the design, approved the plans, checked the pages |
+| 30/11 | Claude Code | Hebrew UI, /check report tables, short Hebrew model remarks with one retry, class review symbol matrix, head count number; tests first; final doc pass | Found the live problems, approved the plans, ran the final live check |

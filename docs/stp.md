@@ -1,6 +1,6 @@
 # Test Plan
 
-Status: draft (F1-F5). Date: 22/11/2026; F2-F3 added 26/11/2026; F4 and F5 added 28/11/2026; test results (section 5) 29/11/2026. Read with `srs.md`, `use_cases.md` and `edd.md` (section 10). IDs follow D20.
+Status: final (F1-F5), 30/11/2026. Date: 22/11/2026; F2-F3 added 26/11/2026; F4 and F5 added 28/11/2026; test results (section 5) 29-30/11/2026. Read with `srs.md`, `use_cases.md` and `edd.md` (section 10). IDs follow D20.
 B11 (srs.md) is covered for UC-00 to UC-13.
 
 ## 1. Strategy
@@ -45,7 +45,7 @@ B11 (srs.md) is covered for UC-00 to UC-13.
 | TC-28 | FR-05 | UC-04 s4 | unit | Count gap: alert when marks > count x 1.05. 104 marks / 97: alert; 101 / 97: no alert; 102 / 97: alert |
 | TC-29 | FR-05 | UC-04 1a | API | A file over `PHOTO_MAX_MB` or not an image: error; nothing stored |
 | TC-30 | FR-05 | UC-04 2a | API | The counter fails: an error; no count stored; no alert |
-| TC-31 | FR-05 | UC-04 4a | unit | Count higher than marks: no alert |
+| TC-31 | FR-05 | UC-04 4a | unit | Count higher than marks: no alert; the page shows the marks and the count with "No gap" |
 | TC-32 | FR-05, FR-06 | UC-04 4b; UC-05 3a | unit | A gap with no flagged mark: alert shown, the list is unchanged |
 | TC-33 | FR-06 | UC-05 main s1-4 | API | The table shows name, time, source, flags, status; flagged rows first and highlighted; flags without a mark in one line; a mark can be set to unverified |
 | TC-34 | FR-06 | UC-05 4a | API | An unverified mark is set back to normal |
@@ -109,16 +109,17 @@ TC-27 to TC-32 and TC-66 to TC-68 run with S4 (27/11); TC-38 ran in step 5.
 | TC-84 | FR-19 | UC-11 2a, 2b | unit, API | One report per 60 s per browser (refusals do not move the window); 50 a day by the Israel date |
 | TC-85 | FR-13 | UC-11 3a, 3b | unit, API | Private or missing repo is said; GitHub limit or down: "Try again in about an hour"; the token goes only to the API |
 | TC-86 | FR-13 | UC-11 s4, 4a | unit | File match by path end, size status, link results |
-| TC-87 | FR-13, FR-20, NFR-11 | UC-11 s5, 5c | unit | README as data, cut at 20000; 3 lines, same language, no lead-in in the instruction |
-| TC-88 | FR-13 | UC-11 5a | unit, API | Model error, empty answer, no key or no README: code checks only; no message in the log |
+| TC-87 | FR-13, FR-20, NFR-11 | UC-11 s5, 5c | unit | README as data, cut at 20000; at most 2 Hebrew sentences and 40 words, no lead-in; a sentence with no Hebrew is dropped |
+| TC-88 | FR-13 | UC-11 5a | unit, API | Model error, empty answer, no key or no README: code checks only; no message in the log; an answer with no Hebrew gets one retry, then "not available"; a failed call has no retry |
 | TC-89 | FR-13 | UC-11 s5, 5b | unit, API | Counts from the latest finished class review; none without one |
-| TC-90 | FR-13, FR-18 | UC-11 s1, s6 | unit, API | No sign-in; code and model parts marked; only the counter row stored |
-| TC-91 | FR-15 | UC-13 main, 3a | unit, API | Default list; save; a wrong line or empty list saves nothing |
+| TC-90 | FR-13, FR-18 | UC-11 s1, s6 | unit, API | No sign-in; code and model parts marked; only the counter row stored; files and links as tables with a symbol and a word |
+| TC-91 | FR-15 | UC-13 main, 3a | unit, API | Default list; save; a wrong line or empty list saves nothing; rows with add and remove write the same text |
 | TC-92 | FR-14 | UC-12 s1-s2, 1a, 2a | unit, API | Header skipped, link column found, duplicates removed, invalid listed, no names or emails kept |
-| TC-93 | FR-14 | UC-12 s4-s5, 4a, 4b | unit | One row per repo; private or model failure does not stop the run; GitHub limit marks the rest; one run at a time |
-| TC-94 | FR-14, FR-16, FR-17 | UC-12 s3, s6; UC-11 precondition | API | Password needed; table with sizes, flags, counts; progress refresh; "Check my repo" on /c |
+| TC-93 | FR-14 | UC-12 s4-s5, 4a, 4b | unit | One row per repo; private or model failure does not stop the run; GitHub limit marks the rest; one run at a time; most problems first, ties in CSV order |
+| TC-94 | FR-14, FR-16, FR-17 | UC-12 s3, s6; UC-11 precondition | API | Password needed; matrix with symbols and sizes, N/M, flags, counts, folded notes; progress refresh; "Check my repo" on /c |
 | TC-95 | FR-20 | UC-11 s5 | unit | The model call uses `<readme>` tags; F4 keeps `<transcript>` |
 | TC-96 | FR-19 | UC-11 s1; UC-12 s3 | API, manual | The forms carry the script that disables the button after a submit (behaviour: manual) |
+| TC-97 | NFR-11 | all UCs | unit, API | Login, lecturer and student pages: phone viewport, pinned stylesheet; Hebrew right to left (also the QR page); stored words get Hebrew labels |
 
 ## 4. B11 coverage: alternative flows of UC-00 to UC-13 (73)
 
@@ -202,7 +203,7 @@ TC-27 to TC-32 and TC-66 to TC-68 run with S4 (27/11); TC-38 ran in step 5.
 
 ## 5. Test results (STD, D43)
 
-Automated: 524 tests pass (pytest, 29/11/2026). A comment in the tests names 69 of the 96 TCs. 27 TCs have no test that names them; covered by tests under other names or manual checks, not linked (TC-07 and TC-15 are NOT VERIFIED).
+Automated: 545 tests pass (pytest, 30/11/2026). The tests name 92 of the 97 TCs (MEASURED, a search of `tests/*.py`, 30/11); not named: TC-07, TC-15 (NOT VERIFIED), TC-43 (manual rehearsal), TC-46, TC-54 (not linked).
 
 Demo flows on the deployed app, from `test_log.md`. Pass covers only the part checked there.
 
@@ -214,3 +215,4 @@ Demo flows on the deployed app, from `test_log.md`. Pass covers only the part ch
 | TC-72, 80, 81 Summary | FR-12, NFR-11 | not recorded<br>29/11: deployed app | Summarize; Download .txt<br>29/11: not recorded | a real Hebrew lecture transcript (length not verified)<br>29/11: 92.5 KB, about 2.5 hours (my figures) | Summary stored in the same language; download button; correct file | Pass (judged by me)<br>29/11: summary ready in under 45 s; download .txt worked (me) | Me<br>29/11: Me (read and downloaded), Claude (built-in browser, timing) | 28/11<br>29/11 |
 | TC-92, 93, 94 Class review | FR-14, FR-16, FR-17 | No GITHUB_TOKEN | CSV list; Run review; read the table | Hand-made CSV: 4 links, 1 invalid | Invalid listed; one row per repo with sizes and counts | Pass | Claude (built-in browser) pressed Run review | 28-29/11 |
 | TC-83 to 87 Student report | FR-13, FR-19, FR-20 | No GITHUB_TOKEN | Check a repo link; an invalid link; a missing repo; again within 60 s | Public Ex1 repos | Report with sizes, links, 3 remarks; error texts; "Wait a moment" | Pass | not recorded | 28/11 |
+| Final check, all features | F1-F5 | Deployed e8a7a74; a phone and a laptop | Normal flows of all features, including the photo count (on the laptop); a wrong password | not recorded | Each works; the wrong password is refused | Pass: normal flows and the wrong password. A too large file NOT VERIFIED; other error cases and limits not re-checked live (reported by me; times and numbers not recorded) | Me | 30/11 |

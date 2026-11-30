@@ -1,22 +1,22 @@
 # Results
 
-Status: F1-F3 built and live-checked; the class photo count (S4), the lecture summary (F4) and the repo check (F5) built and live-checked with limits; S3 partly checked. Date: 29/11/2026.
+Status: F1-F3 built and live-checked; the class photo count (S4), the lecture summary (F4) and the repo check (F5) built and live-checked with limits; S3 checked with limits. Normal flows of all features and a wrong password were checked again on a phone and a laptop (30/11, reported by me). Date: 30/11/2026.
 MEASURED = seen in a real run; NOT VERIFIED = not checked. Every check with its date and setup: [test_log.md](test_log.md).
 
 ## Conclusion
 
-Attendance (F1), comments (F2) and polls (F3) work end to end on real Android devices (phones and a tablet) with the deployed app. The class photo count (S4) is built: on my laptop 11 of 11 test photos were within 10% of my count; on the deployed app one of these photos gave the same count as on the laptop. The lecture summary (F4) turned a real Hebrew lecture transcript (length not verified) from Zoom into a structured, downloadable summary. The repo check (F5) reviewed 4 public Ex1 repos: code checked file names, sizes and README links and counted the class statuses; a model wrote 3 remarks.
+Attendance (F1), comments (F2) and polls (F3) work end to end on real Android devices (phones and a tablet) with the deployed app. The class photo count (S4) is built: on my laptop 11 of 11 test photos were within 10% of my count; on the deployed app one of these photos gave the same count as on the laptop. The lecture summary (F4) turned a real Hebrew lecture transcript (length not verified) from Zoom into a structured, downloadable summary. The repo check (F5) reviewed 4 public Ex1 repos: code checked file names, sizes and README links and counted the class statuses; a model wrote remarks (3 in that run; since 30/11 at most 2 short ones in Hebrew).
 
 ## Against the SOW
 
 | Deliverable (`sow.md` section 2) | Status | Evidence |
 |---|---|---|
-| F1 Attendance | Met, with limits: location gives a flag, not a block; in the hall a mark from inside got no flag (MEASURED, 29/11, one hall, one phone), a mark from outside is NOT VERIFIED (S3); the head count was not tried in the hall. | `test_log.md`: F1 live checks, F1 rehearsal (TC-43), S2 load check (TC-44), S4 spike, S4 live check, S3 live check |
+| F1 Attendance | Met, with limits: location gives a flag, not a block; in the hall a mark from inside got no flag (MEASURED, 29/11, one hall, one phone), a mark from outside got the location flag (MEASURED, 29/11, one phone; again 30/11, reported by me); the head count was not tried in the hall. | `test_log.md`: F1 live checks, F1 rehearsal (TC-43), S2 load check (TC-44), S4 spike, S4 live check, S3 live check |
 | F2 Comments, F3 Polls | Met | `test_log.md`: F2 live check, F3 live check |
 | F4 Lecture summary (thin) | Met, with limits: a real Hebrew lecture transcript (length not verified), judged by me; needs a Zoom transcript. | `test_log.md`: F4 live check |
-| F5 Repo report (thin) | Met, with limits: 4 repos; remarks instead of ratings (D41); a remark can be wrong. | `test_log.md`: F5 live check |
-| Documents | [fill on 30/11] | |
-| Code, tests, quick start | 524 automated tests pass (MEASURED, pytest, 29/11). Quick start: README.md. | `tests/`, `README.md` |
+| F5 Repo report (thin) | Met, with limits: 4 repos; short Hebrew remarks instead of ratings (D41, changed 30/11); a remark can be wrong. | `test_log.md`: F5 live check |
+| Documents | Met: all listed in the README, final 30/11 | `README.md` |
+| Code, tests, quick start | 545 automated tests pass (MEASURED, pytest, 30/11). Quick start: README.md. | `tests/`, `README.md` |
 | Live demo | 8/12/2026, not yet | |
 
 ## Key results
@@ -35,7 +35,7 @@ Attendance (F1), comments (F2) and polls (F3) work end to end on real Android de
 
 ## Not tested
 
-NOT VERIFIED: other halls and larger classes; tokens and cost for a long lecture; the live refusal of a PDF (TC-70 only); a photo upload from a phone camera; "Counting failed" on the live site (TC-30 only); iPhone; the WhatsApp in-app browser; location in the real hall from outside the range (S3; a mark from inside got no flag, MEASURED, one hall, one phone); the deployed app under load and on campus Wi-Fi; NFR-03 (95% of students marked within the window); the 100 test-user cap and the Google publishing status; the 120-day cookie; Hebrew names in the exported CSV; F5 with a Hebrew README or a large class; the disabled Run review button.
+NOT VERIFIED: other halls and larger classes; tokens and cost for a long lecture; the live refusal of a PDF (TC-70 only); a photo upload from a phone camera; "Counting failed" on the live site (TC-30 only); iPhone; the WhatsApp in-app browser; location accuracy and the real range distance (S3); the deployed app under load and on campus Wi-Fi; NFR-03 (95% of students marked within the window); the 100 test-user cap and the Google publishing status; the 120-day cookie; Hebrew names in the exported CSV; F5 with a Hebrew README or a large class; the disabled Run review button; a too large file on the live site; other error cases and limits on 30/11.
 
 ## Lessons learned
 
@@ -55,7 +55,8 @@ Full lists in `test_log.md`: "F1 known limits", "F2-F3 known limits", "F4 known 
 - Clearing cookies or a second browser gets past the comment time limit and the one-answer rule.
 - The head count is approximate, and the gap line does not update if marks change after the count.
 - A summary or a repo remark can be wrong or leave something out; check it.
+- End-of-semester deletion (D21) is not automated.
 
 ## Future
 
-S3 (a mark from outside the hall); the head count in the real hall; fewer lecturer actions; F4-F5 beyond the thin slice; the optional flows (D35); iPhone and WhatsApp tests; a load check on the deployed app.
+the head count in the real hall; fewer lecturer actions; F4-F5 beyond the thin slice; the optional flows (D35); iPhone and WhatsApp tests; a load check on the deployed app.

@@ -1,6 +1,6 @@
 # Use Cases
 
-Status: draft. Last updated: 21/11/2026. Read with `decisions.md` (D1-D28).
+Status: final. Last updated: 30/11/2026. Read with `decisions.md` (D1-D43).
 
 ## Conventions
 
@@ -151,7 +151,7 @@ flowchart TD
 1. The lecturer uploads the photo on the attendance page.
 2. The system counts the people in it (people only, no faces identified).
 3. The system compares the count with the number of marks.
-4. If the marks exceed the count by more than 5%, the system shows an alert (for example "Marks 104, counted 97, gap 7") and lists the flagged marks first. Otherwise it shows "No gap".
+4. If the marks exceed the count by more than 5%, the system shows an alert (for example "Marks 104, counted 97, gap 7") and lists the flagged marks first. Otherwise it shows the marks, the count and "No gap" (for example "Marks 20, counted 22. No gap").
 5. The system deletes the photo.
 6. The lecturer continues with UC-05.
 
@@ -304,8 +304,8 @@ flowchart TD
 2. The system cleans the link and applies the limits: one report per minute per browser, and a daily cap for the whole system.
 3. The system checks that the repo is accessible, then reads its file list and README.
 4. Layer 1 (code, no AI): for each checklist item the system looks for a file whose path ends with the item's file name, at a folder boundary, ignoring case, and compares its size in KB with the range. It checks the README links: files in the repo (ok, broken); Drive, OneDrive, SharePoint ("cannot verify"); other addresses are not opened ("not checked").
-5. Layer 2 (language model): the model writes 3 remarks about the README. If the lecturer ran UC-12, the system adds per item the class counts of each status.
-6. The system shows the report: file checks with sizes, class counts, link checks and remarks. It marks what was checked by code and what was written by a model that may be wrong.
+5. Layer 2 (language model): the model writes at most 2 short remarks in Hebrew about the README (one retry if the answer has no Hebrew). If the lecturer ran UC-12, the system adds per item the class counts of each status.
+6. The system shows the report: file checks with sizes, class counts, link checks and remarks. It marks what was checked by code and what was written by a model that may be wrong. The remarks are folded.
 7. The student can download the report.
 
 **Alternative flows**
@@ -315,7 +315,7 @@ flowchart TD
 - 3a. The repo is private or not found: the report says so.
 - 3b. GitHub limits requests or is down: "Try again in about an hour".
 - 4a. A link to Drive or OneDrive needs permission: the report says "cannot verify", not "broken".
-- 5a. The model fails: the report has the code checks only, with "Model check not available".
+- 5a. The model fails, or its answer has no Hebrew after the retry: the report has the code checks only, with "Model check not available".
 - 5b. The lecturer has not run UC-12: there is no class comparison.
 - 5c. The README is very long: it is cut. Text in it that tries to instruct the model is treated as data.
 
@@ -332,7 +332,7 @@ flowchart TD
 3. The lecturer taps "Run review". The system works in the background and shows progress ("12 of 25"). The page refreshes every 20 seconds.
 4. For each repo the system runs layer 1 and has the model write the remarks.
 5. The system stores the per-repo results and the class counts.
-6. The lecturer sees a table: one row per repo, with the status and size of each checklist item, flags (private or not found, no README, not checked: GitHub limit) and the remarks, and a row of class counts.
+6. The lecturer sees a table: one row per repo, sorted by number of problems, with a symbol and the size of each checklist item, the number of ok items, flags under the repo name (private or not found, no README, not checked: GitHub limit), the remarks folded under the row, and a row of class counts.
 7. The lecturer exports the table to a file.
 
 **Alternative flows**
@@ -352,7 +352,7 @@ flowchart TD
 
 **Main flow**
 1. The lecturer opens the Repos page. It shows the current list, pre-filled for the demo from the Ex1 To Do: README.md, SRS.md, algorithm.md, data.md, testing.md, experiment.md, each 3-5 KB.
-2. The lecturer edits it in a text box, one item per line: `Topic: filename | min-max` (size in KB). A file matches when its path ends with the name, at a folder boundary, ignoring case.
+2. The lecturer edits it in rows (topic, file name, min and max KB), with add and remove buttons; without JavaScript, in a text box, one item per line: `Topic: filename | min-max` (size in KB). A file matches when its path ends with the name, at a folder boundary, ignoring case.
 3. The lecturer taps "Save".
 4. The system validates the list and saves it.
 

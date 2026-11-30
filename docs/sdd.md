@@ -1,6 +1,6 @@
 # Software Design Document
 
-Status: draft. Date: 21/11/2026. Read with `srs.md` and `decisions.md` (D1-D28). IDs follow D20.
+Status: final, 30/11/2026 (first draft 21/11). Read with `srs.md` and `decisions.md` (D1-D43). IDs follow D20.
 This SDD says how the system is split into components and how they connect. Requirements are in the SRS. Classes, sequences, schema and session details are in the EDD.
 
 ## 1. Context
@@ -71,7 +71,7 @@ Other calls: C-05 uses C-04 (FR-04) and C-03 (FR-06, roster); C-04 uses C-03 (FR
 | C-06 | Head count | count people with YOLOX through OpenCV on our server (D37); gap alert; delete the photo | FR-05 | count and gap |
 | C-07 | Comments | send, rate limit, list | FR-08, FR-09 | comments |
 | C-08 | Polls | create, answer, close, results | FR-10, FR-11 | polls, answers |
-| C-09 | LLM gateway | all LLM calls; input text is data; output in the input language | FR-20 | none |
+| C-09 | LLM gateway | all LLM calls; input text is data; F4 output in the input language, F5 in Hebrew | FR-20 | none |
 | C-10 | Lecture summary | transcript job, summary | FR-12 | summaries (job rows: shared `JobRunner`, D25) |
 | C-11 | Repo review | layer 1, layer 2 through C-09, class review job, checklist, limits, README cut | FR-13, FR-14, FR-15, FR-19, FR-20 (cut) | checklist, F5 overview, F5 counters (job rows: shared `JobRunner`, D25) |
 

@@ -1,6 +1,6 @@
 # Software Requirements Specification – Ex2 Web-based Teaching Tool
 
-Status: draft. Date: 21/11/2026. Read with `decisions.md` (D1-D28).
+Status: final, 30/11/2026 (first draft 21/11). Read with `decisions.md` (D1-D43).
 This SRS says WHAT the system does. `decisions.md` says why, and the SDD says how. Use cases are in `use_cases.md`.
 
 ## 1. Introduction
@@ -21,7 +21,7 @@ Problem, scope and the five features (F1 to F5): `README.md`. F1, in-class atten
 - **Device:** a browser identified by a cookie.
 
 ### 1.4 References
-`README.md`, `decisions.md` (D1-D28), `use_cases.md` (UC-00 to UC-13), `sow.md`, `project_plan.md`, and the assignment text.
+`README.md`, `decisions.md` (D1-D43), `use_cases.md` (UC-00 to UC-13), `sow.md`, `project_plan.md`, and the assignment text.
 
 ### 1.5 How requirements are written
 - IDs follow D20: `FR-nn` (functional), `NFR-nn` (non-functional). Spikes are `S1-S6`, decisions `Dn`. An ID is never reused; a removed item is marked "retired".
@@ -106,9 +106,9 @@ The assumptions are in `sow.md` section 6 (line 60) and are not copied here. One
 | FR-10 | let the lecturer create a poll (a question, `POLL_OPTIONS_MIN` to `POLL_OPTIONS_MAX` options, an optional correct option), publish it, see the live number of answers (not per option, D36), close it and see the number of votes per option and right/wrong; starting a new poll closes an open one and keeps its results | F3 | UC-08 (including its alternative flows); D11, D36 | |
 | FR-11 | let a student see the active poll and give one anonymous answer per browser (random browser id, not changeable), and see the result after the poll closes | F3 | UC-09 (including its alternative flows); D11 | |
 | FR-12 | let the lecturer upload a transcript (VTT or txt, at most `F4_UPLOAD_MAX_MB`), process it in the background with a status refreshed every `REFRESH_SEC` seconds, produce a structured summary (a recap, then the main topics) of at most `SUMMARY_MAX_WORDS` words with a language model, in the language of the transcript, which may be Hebrew (NFR-11), store the summary, let the lecturer download it as a PDF file and delete the uploaded file; a failure shows a failed status | F4 | UC-10 (including its alternative flows); D12; sow.md:18 | S1, S5 |
-| FR-13 | let a student paste a public repo link and get a report: layer 1 (code, no AI) checks each checklist file (present, size within its range in KB; a file matches when its path ends with the name, at a folder boundary, ignoring case) and the links in the README; layer 2 (a model) writes 3 remarks about the README (D41). The report marks what code checked and what a model wrote, falls back to layer 1 when the model fails, and is not stored. The remarks are in the language of the README (NFR-11). When the lecturer has run the class review (FR-14), it also shows per item the class counts of each status; otherwise none | F5 | UC-11 (including its alternative flows); UC-12 (s5, stored results); D13, D41; sow.md:19, 31; README.md:42 | S6 |
-| FR-14 | let the lecturer upload the submissions list (form responses export), read only the repo link column, clean and de-duplicate the links, and confirm. The system then reviews all repos in the background with a status refreshed every `REFRESH_SEC` seconds, applying layers 1 and 2. It stores per repo the status and size of each item and the remarks (no emails), flags a private or missing repo and continues, marks the remaining repos "not checked" on a GitHub limit, shows a table with one row per repo and a row of class counts, and deletes the uploaded file | F5 | UC-12 (including its alternative flows); D13 | S1, S6 |
-| FR-15 | let the lecturer edit the review checklist in a text box (one item per line, `Topic: filename \| min-max` in KB; a file matches when its path ends with the name, at a folder boundary, ignoring case), validate and save it, pre-filled from the Ex1 To Do list and kept until changed | F5 | UC-13 (including its alternative flows); sow.md:19; D41 | |
+| FR-13 | let a student paste a public repo link and get a report: layer 1 (code, no AI) checks each checklist file (present, size within its range in KB; a file matches when its path ends with the name, at a folder boundary, ignoring case) and the links in the README; layer 2 (a model) writes at most 2 short remarks about the README in Hebrew (D41, changed 30/11). The report marks what code checked and what a model wrote, falls back to layer 1 when the model fails, and is not stored. An answer with no Hebrew gets one retry (NFR-11). When the lecturer has run the class review (FR-14), it also shows per item the class counts of each status; otherwise none | F5 | UC-11 (including its alternative flows); UC-12 (s5, stored results); D13, D41; sow.md:19, 31; README.md:42 | S6 |
+| FR-14 | let the lecturer upload the submissions list (form responses export), read only the repo link column, clean and de-duplicate the links, and confirm. The system then reviews all repos in the background with a status refreshed every `REFRESH_SEC` seconds, applying layers 1 and 2. It stores per repo the status and size of each item and the remarks (no emails), flags a private or missing repo and continues, marks the remaining repos "not checked" on a GitHub limit, shows a table with one row per repo (a symbol and the size per item, an ok count, sorted by number of problems, changed 30/11) and a row of class counts, and deletes the uploaded file | F5 | UC-12 (including its alternative flows); D13 | S1, S6 |
+| FR-15 | let the lecturer edit the review checklist in rows, or in a text box without JavaScript (one item per line, `Topic: filename \| min-max` in KB; a file matches when its path ends with the name, at a folder boundary, ignoring case), validate and save it, pre-filled from the Ex1 To Do list and kept until changed | F5 | UC-13 (including its alternative flows); sow.md:19; D41 | |
 | FR-16 | provide a fixed class QR and a link to the class page, the entry point for comments, polls and the repo check | F2, F3, F5 | UC-06, UC-09, UC-11 (preconditions); D7 | |
 | FR-17 | require the lecturer password for lecturer pages and limit repeated wrong attempts (after `LOGIN_ATTEMPT_LIMIT` wrong attempts, lock login for `LOGIN_LOCKOUT_SEC` seconds; the counter is in memory, D26) | All | UC-07 (1a), UC-08, UC-10, UC-12, UC-13 (lecturer signed in); D14; use_cases.md:7 | |
 | FR-18 | require no sign-in on student pages for comments, polls and the repo check | F2, F3, F5 | UC-06, UC-09, UC-11; use_cases.md:7; D10, D11, D13 | |
@@ -129,7 +129,7 @@ The assumptions are in `sow.md` section 6 (line 60) and are not copied here. One
 | NFR-08 | store no ID numbers, and no identity with comments and poll answers | F1, F2, F3 | Must | D8, D10, D11 | |
 | NFR-09 | apply one retention rule: everything stored is kept until the end of the semester, then deleted; uploaded files are deleted after processing; the F5 student report is not stored; F5 limit counters reset daily; the checklist and the class location are kept until changed | All | Must | D21 | |
 | NFR-10 | stay under a provider spending limit for model calls in F4 and F5 (`MODEL_SPEND_LIMIT`) | F4, F5 | Must | D13; sow.md:47 | S5, S6 |
-| NFR-11 | show the user interface in Hebrew, and write summaries (F4) and reports (F5) in the language of the input (the transcript or the README) | All | Must | D22 | |
+| NFR-11 | show the user interface in Hebrew; write summaries (F4) in the language of the transcript and F5 remarks in Hebrew (changed 30/11) | All | Must | D22 | |
 | NFR-12 | run from a clean checkout with the README steps, and the tests run | All | Must | sow.md:20 | |
 
 ### 3.4 Parameters
@@ -139,7 +139,7 @@ The assumptions are in `sow.md` section 6 (line 60) and are not copied here. One
 | `ATT_WINDOW_SEC` | 300 | initial value: proposal (changed 21/11) | use_cases.md:57 | S2 |
 | `QR_ROTATE_SEC` | 10 | initial value, decided 22/11 | D7; use_cases.md:57 | S2 |
 | `SUBMIT_SEC` | 60 | initial value: proposal (changed 21/11) | use_cases.md:102 | S2 |
-| `LOC_RADIUS_M` | 50 | initial value: proposal; measured from the class location set by the lecturer in the app (no env var; value OPEN until S3) | D9, D28 | S3 |
+| `LOC_RADIUS_M` | 50 | initial value: proposal; measured from the class location set by the lecturer in the app (no env var; kept after S3, 29-30/11: inside no flag, outside a flag; accuracy not verified) | D9, D28 | S3 |
 | `GAP_TOLERANCE_PCT` | 5 | kept after spike S4 (D37) | D18, D37 | S4 |
 | `PHOTO_MAX_MB` | 10 | initial value, decided 22/11 | use_cases.md:159 | S4 |
 | `COMMENT_MAX_CHARS` | 300 | initial value: proposal | use_cases.md:204 | |
@@ -227,7 +227,7 @@ The Test column is filled in the STP. Several test cases verify each FR. NFR-01 
 | # | Item |
 |---|---|
 | B1 | `sow.md:15` says each SRS requirement traces to a use case. The NFRs cite a decision, the SoW or the plan instead. |
-| B2 | Decided 28/11 (D41): the student report has 3 remarks about its own README; the class comparison is counts only. |
+| B2 | Decided 28/11 (D41), changed 30/11: the student report has at most 2 short Hebrew remarks about its own README; the class comparison is counts only. |
 | B3 | Decided 29/11 (D9): a flag, not a block (FR-04); outside the hall not checked. |
 | B4 | Decided (no decision ID; statuses follow D16 and D18): attendance statuses (normal and unverified only; source is a separate field) and the poll refresh (`REFRESH_SEC` with a manual refresh control). `use_cases.md` UC-08 step 3 now says 20 s. |
 | B5 | Decided: a reset only removes the mark. The lecturer can add one by hand. Fixed in `use_cases.md` UC-05 5d. |
@@ -239,7 +239,7 @@ The Test column is filled in the STP. Several test cases verify each FR. NFR-01 
 | B11 | The STP must cover all 73 alternative flows counted in `use_cases.md` (3, 4, 6, 8, 4, 7, 5, 5, 4, 4, 6, 9, 6, 2 for UC-00 to UC-13). |
 | B12 | "Device" means a browser (cookie); D16 and UC-09 use both words. |
 | B13 | The F5 comparison with class counts is Must (FR-13), consistent with the assignment text (feature 5: "including comparisons to other students' work"), D13, `sow.md:19`, `sow.md:31` and `README.md:42`. It is limited to counts: the lecturer rejected a rubric (D13), and a similarity check needs a sandbox. |
-| B14 | Decided 18/11, changed 29/11, now D22: the user interface is in Hebrew; summaries and reports are written in the language of the input (NFR-11). |
+| B14 | Decided 18/11, changed 29/11 and 30/11, now D22: the user interface is in Hebrew; summaries are in the language of the transcript; F5 remarks are in Hebrew (NFR-11). |
 | B15 | Decided 21/11 (D23): the demo runs on Railway, an always-on host (S1 done); Trial plan while it is enough, else Hobby (changed 28/11; before: Hobby, 22/11). |
 | B16 | Decided 20/11: the lecturer may use any device with a browser; a laptop is the main assumption (2a, 2c). |
 | B17 | Decided 20/11 (said by the lecturer): students use Android phone browsers. iPhone is not tested and not guaranteed (2a, 2c, 3.1, NFR-01). |
@@ -258,5 +258,5 @@ These are not requirements. They are cut first, in the SoW order: F5 first, then
 | UC-09 | 3c (retry of an unsent answer) |
 | UC-10 | recording input (s4, 4d, `JOB_TIMEOUT_SEC` OPEN); 4a (retry control); 4b (txt without timestamps); s6 (chapters, keywords, "related to", date, length); s7 (copy button); 6a (delete the summary) |
 | UC-11 | s7 (report download) |
-| UC-12 | s6 (sort and filter); s7 (export); 4c (stop the run); 6a (delete the overview) |
+| UC-12 | s6 (filter; choosing the sort order); s7 (export); 4c (stop the run); 6a (delete the overview) |
 | UC-13 | 3b (reset to the default list) |

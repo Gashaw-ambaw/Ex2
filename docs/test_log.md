@@ -242,13 +242,24 @@ Second check, 29/11/2026. Setup: the deployed app, no GITHUB_TOKEN, the same han
 - After Run review the page showed "Reviewing: 0 of 4. This page refreshes every 20 s."
 - NOT VERIFIED: the disabled Run review button (the page reloaded at once, the button state was not seen).
 
-## S3 live check (29/11/2026)
+## S3 live check (29-30/11/2026)
 
 Setup: the deployed app, in the real lecture hall, during class, lecturer signed in, Android phone.
 
 - MEASURED [no TC] "Use my current location" saved the new location and replaced the old one (the old one was saved at another place).
 - MEASURED [TC-21] A mark made inside the hall got no flag at all (not even a location flag).
-- NOT VERIFIED: a mark from outside the hall (a flag "location" expected); the distance from the saved point and the accuracy the browser reported were not measured; one hall, one phone.
+- MEASURED [TC-26] A mark from outside the class, about 100 m away (ESTIMATE), with location allowed on an Android phone, was recorded and got the "location" flag (29/11). Checked again from outside on 30/11 and it worked (reported by me; times and numbers not recorded).
+- NOT VERIFIED: the distance from the saved point and the accuracy the browser reported were not measured; one hall, one phone.
+
+## Final check (30/11/2026)
+
+Setup: the deployed app (e8a7a74, Hebrew UI), a phone and a laptop.
+
+- Normal flows of all features (F1 to F5) and a wrong password were checked and worked on both; the photo count was checked on the laptop (reported by me, 30/11; times and numbers not recorded).
+- [TC-87, TC-88] Before the retry change, 2 of 4 repos with long English READMEs showed "Model check not available" (reported by me); the cause was not verified (likely the Hebrew check).
+- MEASURED (headless Edge, fake data, 30/11) Class table: row height 65 to 55 px; page height with 30 repos at 1280 px 4875 to 3951; no sideways page scroll at 1280 and 375.
+- NOT VERIFIED: a too large file; iPhone; campus Wi-Fi; a large class; many students at once; location accuracy.
+- Other error cases and limits were not re-checked live.
 
 ## F5 known limits
 
@@ -261,7 +272,7 @@ Setup: the deployed app, in the real lecture hall, during class, lecturer signed
 - The size is in bytes, so code blocks and diagrams make a file look longer.
 - One person can use up the daily cap; F4 and F5 share the $5 monthly limit.
 - The Console usage page lags.
-- Not built: report download; sort, filter, export, stop and delete in the class table; checklist reset; a checklist editor in a table; student names or emails in the lecturer table (FR-14 says no emails; a later decision); model review of other files; opening outside links; xlsx lists or a second link column; several files with one name (the first path counts); other branches; very large file trees; escaping a closing readme tag; colour and layout work.
+- Not built: report download; filter, export, stop and delete in the class table; checklist reset; student names or emails in the lecturer table (FR-14 says no emails; a later decision); model review of other files; opening outside links; xlsx lists or a second link column; several files with one name (the first path counts); other branches; very large file trees; escaping a closing readme tag.
 - Not built: a summary of counts (files OK, missing, wrong size, links OK) at the top of the student report.
 
 ## F4 known limits
@@ -272,7 +283,7 @@ Setup: the deployed app, in the real lecture hall, during class, lecturer signed
 - Needs a Zoom cloud transcript; local recordings have none; Hebrew transcription in Zoom is not verified for our account.
 - The API key expires about 28/12; there is no warning.
 - A "Failed" message stays until the next upload, also in a new session.
-- Not built: recording input; session chooser; chapters, keywords, "related to", date, length; copy button; other formats (PDF, Word, Markdown); download of older summaries or sessions; retry button; delete summary; note for txt without timestamps; fallback model; SUMMARY_MAX_WORDS from an environment variable; escaping a closing transcript tag inside the text.
+- Not built: recording input; session chooser; chapters, keywords, "related to", date, length; copy button; other formats (Word, Markdown); download of older summaries or sessions; retry button; delete summary; note for txt without timestamps; fallback model; SUMMARY_MAX_WORDS from an environment variable; escaping a closing transcript tag inside the text.
 - Not verified: whether uploads over 1 MB are spooled to a temporary file.
 
 ## F2-F3 known limits
