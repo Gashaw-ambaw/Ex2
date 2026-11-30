@@ -1,72 +1,30 @@
 # Ex2 – Web-based Teaching Tool
 
-Status: F1-F5 built and live-checked (26-30/11), with limits (docs/results.md). Deadline: Monday 30/11/2026, 23:59.
+Status: F1-F5 built and live-checked (26-30/11), with limits ([results](docs/results.md)). Deadline: Monday 30/11/2026, 23:59.
 
 ## What it is
 
-Ex2 is a web app for one class: QR attendance with a photo head count, anonymous comments, quick polls, a lecture summary and a homework repo check.
-
-A web app for a class, used from the students' phones with no installation. At the end of the lecture the lecturer shows a QR code on the projector. Each student scans it, confirms their name and taps once. The lecturer gets an attendance spreadsheet, and an alert if the marks exceed the number of people counted in a class photo by more than a set tolerance. The same app lets students send anonymous comments, lets the lecturer run quick polls, summarizes a lecture from its Zoom transcript, and gives a student a critical report on their homework repository before submission.
+Ex2 is a web app for one class: QR attendance with a photo head count, anonymous comments, quick polls, a lecture summary and a homework repo check. Students use their phones, with no installation.
 
 ## Problem
 
-Taking attendance by hand costs lecture time, and a simple self-service tool is easy to cheat: marking from home, marking for a friend, or registering without being enrolled. The tool must be simple for students and the lecturer, but reliable enough to trust. Two questions must be answered:
-- **Identity:** is this person enrolled in the course?
-- **Presence:** is this person in the class right now?
+Taking attendance by hand costs lecture time, and a simple self-service tool is easy to cheat. It must be simple but reliable enough to trust, and answer two questions: **identity** (is this person enrolled?) and **presence** (is this person in the class now?).
 
-## Users
+## Users and scope
 
-- **Lecturer:** opens and closes attendance, takes a class photo, gets a spreadsheet and alerts, reads comments, runs polls, uploads transcripts.
-- **Student in class:** scans a QR code with an Android phone.
-
-## Scope
-
-**In scope**
-- In-class attendance (F1) with identity and presence checks and a photo-based head count.
-- A spreadsheet for the lecturer (a downloadable CSV file; Google Sheets optional, not built).
-- The other features at the levels below.
-
-**Out of scope**
-- Students joining by Zoom are not counted, and the system does not distinguish them.
-- Face recognition. The photo only counts people.
-- Integration with Moodle or Zoom. Files such as transcripts are uploaded manually.
-- A native mobile app.
-- Personal data beyond what the course roster requires.
-
-## Features
-
-| # | Feature | Level |
-|---|---|---|
-| F1 | Attendance: QR scan, identity and presence checks, photo head count | Full (main feature) |
-| F2 | Anonymous comments, live or after class | Full (simple) |
-| F3 | Anonymous quick polls | Full (simple) |
-| F4 | Lecture summary from a Zoom transcript | Thin slice |
-| F5 | Critical report on homework repos, with a class comparison | Thin slice |
-
-All five features are implemented, in order F1 to F5. F1 is built in depth; F4 and F5 are thin slices.
+- **Users:** the lecturer, and students in class with an Android phone.
+- **In scope:** F1 attendance (full, the main feature), F2 anonymous comments and F3 anonymous polls (full, simple), F4 lecture summary from a Zoom transcript and F5 critical report on homework repos with a class comparison (thin slices). The lecturer downloads a CSV (Google Sheets optional, not built).
+- **Out of scope:** counting Zoom students, face recognition (the photo only counts people), Moodle or Zoom integration, a native app, personal data beyond the roster.
 
 ## Documents
 
-Written in English, in Markdown.
-
-| Document | Status |
-|---|---|
-| [Decisions](docs/decisions.md) | Final (30/11) |
-| [Project plan](docs/project_plan.md) | Final (30/11) |
-| [Tools report](docs/tools_report.md) | Final (30/11) |
-| [SOW](docs/sow.md) | Final (30/11) |
-| [SRS](docs/srs.md) | Final (30/11) |
-| [Use cases](docs/use_cases.md) | Final (30/11) |
-| [SDD](docs/sdd.md) | Final (30/11) |
-| [EDD](docs/edd.md) | Final (30/11) |
-| [Test plan](docs/stp.md) | Final (30/11) |
-| [Results](docs/results.md) | Final (30/11) |
-| [Test log](docs/test_log.md) | Final (30/11) |
-| [AI usage](AI_USAGE.md) | Final (30/11) |
+- Planning: [SOW](docs/sow.md) · [Project plan](docs/project_plan.md) · [Decisions](docs/decisions.md) · [Tools report](docs/tools_report.md)
+- Design: [SRS](docs/srs.md) · [Use cases](docs/use_cases.md) · [SDD](docs/sdd.md) · [EDD](docs/edd.md)
+- Testing and results: [Test plan](docs/stp.md) · [Test log](docs/test_log.md) · [Results](docs/results.md) · [AI usage](AI_USAGE.md)
 
 ## Quick start (Windows, PowerShell)
 
-Needs Git and Python 3.13. These steps were run on a clean checkout on one Windows laptop with Python 3.13.17 (30/11, MEASURED); not tried on a fresh machine.
+Needs Git and Python 3.13. Run on a clean checkout on one Windows laptop, Python 3.13.17 (30/11, MEASURED); not tried on a fresh machine.
 
 ```powershell
 git clone https://github.com/Gashaw-ambaw/Ex2
@@ -83,77 +41,49 @@ $env:DB_PATH = "local.db"
 uvicorn app.main:create_app --factory
 ```
 
-Open http://127.0.0.1:8000/login and sign in with the value of `LECTURER_PASSWORD`. Stop the server with Ctrl+C.
-
-NOT VERIFIED: if PowerShell blocks `Activate.ps1`, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first. On Linux or macOS use `source .venv/bin/activate` and `export NAME=value`.
-
-## Usage
-
-The pages are in Hebrew; the names below are in English.
-
-**Lecturer** (signed in):
-1. Roster: upload `sample_data/roster.csv` and confirm the preview.
-2. Class: Start class, then Open attendance. The QR page opens.
-3. After the window: Close, upload a class photo (optional), then review the marks and export a CSV on Attendance.
-4. Comments, Polls, Summary (a Zoom transcript, for example `sample_data/lecture_he.vtt`) and Repo check (checklist, then a CSV of repo links, for example `sample_data/submissions.csv`).
-
-**Student** (on a phone):
-1. Scan the attendance QR, sign in with Google once, then tap to mark.
-2. Comments and polls: the class link (`/c`). Repo check: `/check`.
-
-A phone cannot reach `127.0.0.1`, and browsers give the location only over HTTPS, so try the student flow on the deployed app.
-
-Run locally with the fake values (30/11): the lecturer pages, the roster preview, Start class, Open attendance with its QR, and a student comment. NOT VERIFIED in that run: confirming the roster, Google sign-in, marking, the photo count, the summary and the repo check (live checks of the deployed app are in [test_log.md](docs/test_log.md)).
+Open http://127.0.0.1:8000/login with the lecturer password; stop with Ctrl+C. NOT VERIFIED: if `Activate.ps1` is blocked, run `Set-ExecutionPolicy -Scope Process RemoteSigned`; on Linux or macOS use `source .venv/bin/activate` and `export NAME=value`.
 
 ## Configuration
 
-Environment variables only; the app reads no `.env` file. Set them in the same window before the start command. Never commit real values.
+Environment variables only (no `.env` file is read). Without any required one the app does not start. Never commit real values.
 
-| Variable | Required | What it is for | Fake example | Without it |
-|---|---|---|---|---|
-| `LECTURER_PASSWORD` | yes | Lecturer sign-in | `fake-password` | The app does not start |
-| `SECRET_KEY` | yes | Signs the session cookie; use a long random text | `fake-long-random-text` | The app does not start |
-| `GOOGLE_CLIENT_ID` | yes | Student Google sign-in | `fake-id` | The app does not start |
-| `GOOGLE_CLIENT_SECRET` | yes | Student Google sign-in | `fake-secret` | The app does not start |
-| `BASE_URL` | yes | Address in the QR codes and the sign-in link; with `http` the cookies are not `Secure` | `http://127.0.0.1:8000` | The app does not start |
-| `DB_PATH` | yes | SQLite file, created at start | `local.db` | The app does not start |
-| `LLM_API_KEY` | no | Anthropic key for the summary and the repo remarks | `fake-key` | Summary says it is not set up; the repo check has no model remarks |
-| `GITHUB_TOKEN` | no | Higher GitHub request limit for the repo check | `fake-token` | The repo check uses the lower limit without a token (about 60 requests per hour, NOT VERIFIED) |
+| Variable | Fake example | For |
+|---|---|---|
+| `LECTURER_PASSWORD` | `fake-password` | Lecturer sign-in |
+| `SECRET_KEY` | `fake-long-random-text` | Signs the session cookie |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `fake-id`, `fake-secret` | Student Google sign-in |
+| `BASE_URL` | `http://127.0.0.1:8000` | QR and sign-in links |
+| `DB_PATH` | `local.db` | SQLite file, created at start |
+| `LLM_API_KEY` (optional) | `fake-key` | Anthropic; without it no summary and no repo remarks |
+| `GITHUB_TOKEN` (optional) | `fake-token` | Without it about 60 GitHub requests per hour (NOT VERIFIED) |
 
-**Google sign-in:** create an OAuth client of type "web application" in the Google Cloud console, add the redirect URI `<BASE_URL>/auth/callback`, and put its ID and secret in the two variables (console steps NOT VERIFIED here). With the fake values the pages load, but a student cannot sign in (NOT VERIFIED).
+For real Google sign-in, create a "web application" OAuth client in the Google Cloud console with the redirect URI `<BASE_URL>/auth/callback` (console steps NOT VERIFIED; with fake values students cannot sign in, NOT VERIFIED).
+
+## Usage
+
+The pages are in Hebrew; the names here are in English.
+
+- **Lecturer:** Roster (upload `sample_data/roster.csv`, confirm) → Class: Start class, Open attendance (shows the QR) → Close, optional class photo → Attendance: review and export CSV. Also Comments, Polls, Summary (`sample_data/lecture_he.vtt`) and Repo check (`sample_data/submissions.csv`).
+- **Student:** scan the QR, sign in with Google once, tap to mark. Comments and polls at `/c`, repo check at `/check`.
+
+A phone cannot reach `127.0.0.1`, so try the student flow on the deployed app. The local run covered the lecturer pages, roster preview, opening attendance and a comment; the other flows were checked on the deployed app ([test log](docs/test_log.md)).
 
 ## Tests
 
     python -m pytest -q
 
-545 tests pass (30/11/2026; about 70 s on the laptop above). No keys are needed: Google, GitHub and the model are fakes, and the data is synthetic (`sample_data/`). The strategy is in [stp.md](docs/stp.md).
+545 tests pass (30/11/2026, about 70 s). No keys needed: Google, GitHub and the model are fakes; data is synthetic. Strategy: [test plan](docs/stp.md).
 
 ## Project structure
 
-| Path | Content |
-|---|---|
-| `app/` | The web app: routes in `main.py`, one module per component ([sdd.md](docs/sdd.md), [edd.md](docs/edd.md)) |
-| `app/templates/` | Pages |
-| `app/models/`, `app/fonts/` | Head count model, PDF fonts |
-| `tests/` | Automated tests |
-| `docs/` | The documents listed above |
-| `sample_data/` | Synthetic roster, transcripts and repo list |
-| `spikes/` | Early experiments |
+`app/` code (routes in `main.py`, one module per component; `templates/` pages; `models/` head count model; `fonts/`) · `tests/` · `docs/` · `sample_data/` synthetic files · `spikes/` early experiments.
 
 ## Deployment
 
-Live: https://ex2-production.up.railway.app (the lecturer password comes from the owner).
+Live: https://ex2-production.up.railway.app (the lecturer password comes from the owner). Railway: one uvicorn worker, SQLite on a Volume (`DB_PATH`), the same variables with an HTTPS `BASE_URL`. Release with "Deploy latest commit" ("Redeploy" runs the old commit).
 
-Railway runs one uvicorn worker, with the SQLite file on a Volume (`DB_PATH` points to it). Set the same variables, with `BASE_URL` set to the HTTPS address, and add its `/auth/callback` to the Google client. To release new code use "Deploy latest commit"; "Redeploy" runs the old commit. Details: [test_log.md](docs/test_log.md), S1.
+## Contributing, license, contact
 
-## Contributing
-
-Course project; contributions are not expected.
-
-## License
-
-Course project. Not licensed for reuse. The head count model keeps its own license (`app/models/LICENSE-yolox.txt`).
-
-## Contact
-
-GitHub: [Gashaw-ambaw](https://github.com/Gashaw-ambaw)
+- Course project; contributions are not expected.
+- License: Course project. Not licensed for reuse. The head count model keeps its own license (`app/models/LICENSE-yolox.txt`).
+- Contact: GitHub [Gashaw-ambaw](https://github.com/Gashaw-ambaw).
