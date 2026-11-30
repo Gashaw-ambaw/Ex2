@@ -266,7 +266,7 @@ def test_matrix_rows_tc94(lecturer, github):
     assert -1 not in places and places == sorted(places), places
     assert '<span class="badge bad"><bdi dir="ltr">0/2</bdi></span>' in page
     assert '<span class="badge warn"><bdi dir="ltr">1/2</bdi></span>' in page
-    assert matrix_cell("warn", "▲", "ארוך מדי", "2.9", "1-2") in page
+    assert matrix_cell("long", "▲", "ארוך מדי", "2.9", "1-2") in page
     # The flag is under the repo name; a repo with no result has no badge and no note.
     assert 'u/secret</a><small class="flag">⚑ פרטי או לא נמצא</small></th><td>-</td><td>-</td><td>-</td></tr>' in page
     assert page.count('<tr class="note"><td colspan="4"><div>') == 2
@@ -296,7 +296,7 @@ def test_run_and_table_tc94(lecturer, llm):
         assert text in cells(page), text
     assert "(2.0 KB)</td>" not in page and "<th>דגלים</th>" not in page
     # The legend and the button that opens all the notes; it shows only with JavaScript.
-    assert '<span class="warn">▲ ארוך מדי</span>' in page and "המספר הוא הגודל ב-KB." in page
+    assert '<span class="long">▲ ארוך מדי</span>' in page and "המספר הוא הגודל ב-KB." in page
     assert '<button type="button" id="all-notes" class="secondary" hidden>פתיחת כל ההערות</button>' in page
     # One warning above the table, no remarks column; the remarks are a closed row under the repo.
     assert "<p>הערות המודל: נכתב על ידי מודל, ייתכנו טעויות</p>" in page

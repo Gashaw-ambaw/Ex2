@@ -26,7 +26,7 @@ LABELS = {
 
 
 # The colour class and the symbol of a status, the same on /check and /repos. The shapes differ, not only colours.
-MARKS = {"ok": ("ok", "✓"), "too long": ("warn", "▲"), "too short": ("warn", "▼"),
+MARKS = {"ok": ("ok", "✓"), "too long": ("long", "▲"), "too short": ("warn", "▼"),
          "missing": ("bad", "✗"), "broken": ("bad", "✗")}
 
 
