@@ -9,6 +9,10 @@
   .report td:nth-child(2), .report td:nth-child(3) { overflow-wrap: anywhere; }
   .report .warn { color: #7a4a00; }
   .report .bad { color: #8a0018; }
+  .report .warn span { font-weight: 700; }
+  /* The links table: a narrow status column; the link takes the rest and may break anywhere. */
+  .report.links th:first-child, .report.links td:first-child { width: 1%; white-space: nowrap; }
+  details summary::after { float: inline-end; }  /* Pico floats the arrow to the right; follow the page. */
   .report .range { display: none; white-space: nowrap; }
   @media (max-width: 767px) {
     .report th, .report td { font-size: 0.8rem; padding-inline: 0.2rem; }
@@ -18,6 +22,24 @@
 </style>
 {% endblock %}
 {% block content %}
+{# A status has an icon and a word, never colour alone. Used by the files table and the links table. #}
+{% macro status_cell(status) -%}
+  {%- set css, icon = ("ok", "✓") if status == "ok" else ("bad", "✗") if status in ("missing", "broken") else ("warn", "!") -%}
+  <td class="{{ css }}"><span aria-hidden="true">{{ icon }}</span> {{ status|label }}</td>
+{%- endmacro %}
+{% macro link_table(items) %}
+<table class="report links">
+  <thead><tr><th>מצב</th><th>קישור</th></tr></thead>
+  <tbody>
+  {% for item in items %}
+    <tr>
+      {{ status_cell(item.result) }}
+      <td><bdi dir="ltr">{{ item.link }}</bdi></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
 <h1>בדיקת המאגר שלי</h1>
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 <form method="post" action="/check" data-once>
@@ -44,10 +66,9 @@
   <tbody>
   {% for item in report.files %}
     {# The status has an icon and a word, never colour alone. #}
-    {% set css, icon = ("ok", "✓") if item.status == "ok" else ("bad", "✗") if item.status == "missing" else ("warn", "⚠") %}
     {% set required = "%g-%g"|format(item.min_kb, item.max_kb) %}
     <tr>
-      <td class="{{ css }}"><span aria-hidden="true">{{ icon }}</span> {{ item.status|label }}</td>
+      {{ status_cell(item.status) }}
       <td><bdi>{{ item.topic }}</bdi></td>
       <td><bdi dir="ltr">{{ item.filename }}</bdi></td>
       <td>{% if item.kb is none %}-{% else %}{{ "%.1f"|format(item.kb) }}{% endif %}<span class="range"> (<bdi dir="ltr">{{ required }}</bdi>)</span></td>
@@ -65,9 +86,18 @@
 {% elif not report.links %}
 <p>לא נמצאו קישורים.</p>
 {% else %}
-<ul style="overflow-wrap: anywhere;">
-{% for item in report.links %}<li><bdi dir="ltr">{{ item.link }}</bdi>: {{ item.result|label }}</li>{% endfor %}
-</ul>
+{% set fine = report.links|selectattr("result", "equalto", "ok")|list %}
+{% set broken = report.links|selectattr("result", "equalto", "broken")|list %}
+{% set unsure = report.links|rejectattr("result", "in", ["ok", "broken"])|list %}
+<p>קישורים תקינים: {{ fine|length }} מתוך {{ report.links|length }}.{% if broken %} שבורים: {{ broken|length }}.{% endif %}{% if unsure %} לא אומתו: {{ unsure|length }}.{% endif %}</p>
+{# Broken and unverified links always show, broken first. The fine ones are folded, open when a link is broken. #}
+{% if broken or unsure %}{{ link_table(broken + unsure) }}{% endif %}
+{% if fine %}
+<details{% if broken %} open{% endif %}>
+  <summary>קישורים תקינים ({{ fine|length }})</summary>
+  {{ link_table(fine) }}
+</details>
+{% endif %}
 {% endif %}
 <h3>נכתב על ידי מודל, ייתכנו טעויות</h3>
 {% if report.remarks %}

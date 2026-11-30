@@ -91,6 +91,26 @@ def row(css, icon, status, topic, filename, size, required):
             f'</span></td><td class="wide"><bdi dir="ltr">{required}</bdi></td></tr>')
 
 
+def link_row(css, icon, status, link):
+    return (f'<tr><td class="{css}"><span aria-hidden="true">{icon}</span> {status}</td>'
+            f'<td><bdi dir="ltr">{link}</bdi></td></tr>')
+
+
+# TC-90: broken links come first, then the unverified ones; the fine links stay in the list, open here.
+def test_report_links_tc90(student, github):
+    github.repos["some-user/repo-a"]["README.md"] = (
+        "[a](docs/SRS.md) https://drive.google.com/x [b](docs/none.md) https://example.com/y\n" + "x" * 4000)
+    page = cells(check(student).text)
+    assert "<p>קישורים תקינים: 1 מתוך 4. שבורים: 1. לא אומתו: 2.</p>" in page
+    rows = [link_row("bad", "✗", "קישור שבור", "docs/none.md"),
+            link_row("warn", "!", "לא ניתן לאמת", "https://drive.google.com/x"),
+            link_row("warn", "!", "לא נבדק", "https://example.com/y"),
+            "<details open><summary>קישורים תקינים (1)</summary>",
+            link_row("ok", "✓", "תקין", "docs/SRS.md")]
+    places = [page.find(text) for text in rows]
+    assert -1 not in places and places == sorted(places), places
+
+
 # TC-90: the report marks what code checked and what a model wrote (UC-11 s6).
 def test_report_tc90(app, student, llm):
     student.get("/check")
@@ -101,13 +121,16 @@ def test_report_tc90(app, student, llm):
     for text in (
         "דוח: <span dir=\"ltr\">some-user/repo-a</span>", "נבדק בקוד: קבצים", "נבדק בקוד: קישורים ב-README",
         "נכתב על ידי מודל, ייתכנו טעויות", "Remark &lt;one&gt;.",
-        "docs/SRS.md</bdi>: תקין",
     ):
         assert text in page, text
+    # The one link is fine: a summary line, and the link row inside the closed list.
+    assert "<p>קישורים תקינים: 1 מתוך 1.</p>" in page and "שבורים" not in page and "לא אומתו" not in page
+    assert "<details><summary>קישורים תקינים (1)</summary>" in cells(page)
+    assert link_row("ok", "✓", "תקין", "docs/SRS.md") in cells(page)
     # One table row per file: status with icon and word, topic, file name, size, required range.
     for text in (
         row("ok", "✓", "תקין", "Problem and scope", "README.md", "3.9", "3-5"),
-        row("warn", "⚠", "קצר מדי", "SRS", "SRS.md", "2.0", "3-5"),
+        row("warn", "!", "קצר מדי", "SRS", "SRS.md", "2.0", "3-5"),
         row("bad", "✗", "חסר", "Algorithm description", "algorithm.md", "-", "3-5"),
     ):
         assert text in cells(page), text
