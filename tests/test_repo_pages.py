@@ -1,4 +1,5 @@
 """Tests of the Check page (students, no sign-in) and the Repos page (lecturer) with fake GitHub and model."""
+import re
 from contextlib import closing
 
 import pytest
@@ -79,6 +80,17 @@ def test_check_page_tc90(student):
     assert "anon" in reply.cookies and "/logout" not in reply.text
 
 
+def cells(page):
+    """The page without the white space between tags, so a table row reads as one text."""
+    return re.sub(r">\s+<", "><", page)
+
+
+def row(css, icon, status, topic, filename, size, required):
+    return (f'<tr><td class="{css}"><span aria-hidden="true">{icon}</span> {status}</td><td><bdi>{topic}</bdi></td>'
+            f'<td><bdi dir="ltr">{filename}</bdi></td><td>{size}<span class="range"> (<bdi dir="ltr">{required}</bdi>)'
+            f'</span></td><td class="wide"><bdi dir="ltr">{required}</bdi></td></tr>')
+
+
 # TC-90: the report marks what code checked and what a model wrote (UC-11 s6).
 def test_report_tc90(app, student, llm):
     student.get("/check")
@@ -89,19 +101,26 @@ def test_report_tc90(app, student, llm):
     for text in (
         "דוח: <span dir=\"ltr\">some-user/repo-a</span>", "נבדק בקוד: קבצים", "נבדק בקוד: קישורים ב-README",
         "נכתב על ידי מודל, ייתכנו טעויות", "Remark &lt;one&gt;.",
-        "Problem and scope (README.md): תקין, 3.9 KB, נדרש 3-5 KB.",
-        "SRS (SRS.md): קצר מדי, 2.0 KB, נדרש 3-5 KB.",
-        "Algorithm description (algorithm.md): חסר, נדרש 3-5 KB.",
-        "docs/SRS.md</bdi>: תקין", "עדיין אין השוואה לכיתה.",
+        "docs/SRS.md</bdi>: תקין",
     ):
         assert text in page, text
+    # One table row per file: status with icon and word, topic, file name, size, required range.
+    for text in (
+        row("ok", "✓", "תקין", "Problem and scope", "README.md", "3.9", "3-5"),
+        row("warn", "⚠", "קצר מדי", "SRS", "SRS.md", "2.0", "3-5"),
+        row("bad", "✗", "חסר", "Algorithm description", "algorithm.md", "-", "3-5"),
+    ):
+        assert text in cells(page), text
+    # No class review yet: no class column and no line about it.
+    assert "השוואה לכיתה" not in page and "בכיתה" not in page
     assert count(app, "f5_reports") == 1 and count(app, "repo_results") == 0
 
 
 def test_report_with_class_counts_tc89(app, student, lecturer):
     app.state.repos.start_class_review([LINK])
     page = check(student).text
-    assert "בכיתה: תקין: 1 (מאגרים: 1)." in page and "עדיין אין השוואה לכיתה." not in page
+    assert '<th class="wide">בכיתה</th>' in page
+    assert '<td class="wide">תקין: 1 (מאגרים: 1)</td></tr>' in cells(page)
 
 
 @pytest.mark.parametrize("url, text", [

@@ -1,6 +1,22 @@
 {#- Student Check page (F5), no sign-in: paste a repo link and read the report. -#}
 {% extends "base.html" %}
 {% block title %}בדיקת המאגר שלי{% endblock %}
+{% block head %}
+<style>
+  /* The report table keeps the page width: no sideways scroll (base.html makes other tables scroll). */
+  table.report { display: table; width: 100%; overflow: visible; }
+  .report th, .report td { padding-block: 0.4rem; padding-inline: 0.4rem; vertical-align: top; }
+  .report td:nth-child(2), .report td:nth-child(3) { overflow-wrap: anywhere; }
+  .report .warn { color: #7a4a00; }
+  .report .bad { color: #8a0018; }
+  .report .range { display: none; white-space: nowrap; }
+  @media (max-width: 767px) {
+    .report th, .report td { font-size: 0.8rem; padding-inline: 0.2rem; }
+    .report .wide { display: none; }
+    .report .range { display: inline; }
+  }
+</style>
+{% endblock %}
 {% block content %}
 <h1>בדיקת המאגר שלי</h1>
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
@@ -19,13 +35,28 @@
 <p class="error">המאגר פרטי או לא נמצא.</p>
 {% else %}
 <h3>נבדק בקוד: קבצים</h3>
-<ul>
-{% for item in report.files %}
-  <li>{{ item.topic }} ({{ item.filename }}): {{ item.status|label }}{% if item.kb is not none %}, {{ "%.1f"|format(item.kb) }} KB{% endif %}, נדרש {{ "%g"|format(item.min_kb) }}-{{ "%g"|format(item.max_kb) }} KB.
-  {% if item.counts %}בכיתה: {{ item.counts }}.{% endif %}</li>
-{% endfor %}
-</ul>
-{% if not report.files|selectattr("counts")|list %}<p>עדיין אין השוואה לכיתה.</p>{% endif %}
+{# The class column shows only after a class review. On a phone the range moves into the size cell. #}
+{% set has_counts = report.files|selectattr("counts")|list %}
+<table class="report">
+  <thead>
+    <tr><th>מצב</th><th>נושא</th><th>שם קובץ</th><th>גודל (KB)</th><th class="wide">טווח נדרש (KB)</th>{% if has_counts %}<th class="wide">בכיתה</th>{% endif %}</tr>
+  </thead>
+  <tbody>
+  {% for item in report.files %}
+    {# The status has an icon and a word, never colour alone. #}
+    {% set css, icon = ("ok", "✓") if item.status == "ok" else ("bad", "✗") if item.status == "missing" else ("warn", "⚠") %}
+    {% set required = "%g-%g"|format(item.min_kb, item.max_kb) %}
+    <tr>
+      <td class="{{ css }}"><span aria-hidden="true">{{ icon }}</span> {{ item.status|label }}</td>
+      <td><bdi>{{ item.topic }}</bdi></td>
+      <td><bdi dir="ltr">{{ item.filename }}</bdi></td>
+      <td>{% if item.kb is none %}-{% else %}{{ "%.1f"|format(item.kb) }}{% endif %}<span class="range"> (<bdi dir="ltr">{{ required }}</bdi>)</span></td>
+      <td class="wide"><bdi dir="ltr">{{ required }}</bdi></td>
+      {% if has_counts %}<td class="wide">{{ item.counts or "-" }}</td>{% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
 <h3>נבדק בקוד: קישורים ב-README</h3>
 {% if report.readme == "missing" %}
 <p>אין README בתיקיית השורש של המאגר.</p>
