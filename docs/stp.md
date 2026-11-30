@@ -29,7 +29,7 @@ B11 (srs.md) is covered for UC-00 to UC-13.
 | TC-12 | FR-04 | UC-03 2a | unit | A token older than the previous window is rejected ("scan again") |
 | TC-13 | FR-04 | UC-03 s2 | unit | A token of another session is rejected |
 | TC-14 | FR-03 | UC-02 main; UC-03 3a | API | Fake Google, Confirm registration: the browser is linked to the roster entry; "Hello name"; then the mark page opens if the scan is still valid |
-| TC-15 | FR-03 | UC-02 1a | manual | Google sign-in in the WhatsApp in-app browser: the page says "Open in Chrome" (**not verified**) |
+| TC-15 | FR-03 | UC-02 1a | manual | Google sign-in in the WhatsApp in-app browser: the page says "Open in Chrome" (**not built, not verified**) |
 | TC-16 | FR-03 | UC-02 1b | API | The student cancels at Google: no registration |
 | TC-17 | FR-03, FR-04 | UC-02 4a; UC-03 3b | API | An email not on the roster: "contact the lecturer"; no registration, no mark |
 | TC-18 | FR-03 | UC-02 4b | unit | A browser linked to student A registers as B: it is linked to B; flag `relinked` |

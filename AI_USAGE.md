@@ -51,3 +51,4 @@ Real roster and class photos were shown only in the planning chat to understand 
 | 22/11 | Claude Code | STP draft (F1): strategy, 44 test cases, B11 table for the 32 F1 flows | Approved the plan; review of the STP text later |
 | 29/11 | Claude Code | Pico design, checklist row editor, UI size passes; tests first; measured page heights | Asked for the design, approved the plans, checked the pages |
 | 30/11 | Claude Code | Hebrew UI, /check report tables, short Hebrew model remarks with one retry, class review symbol matrix, head count number; tests first; final doc pass | Found the live problems, approved the plans, ran the final live check |
+| 30/11 | Claude Code | Final read-only check (tests, clean-checkout run, git history, docs against code with a subagent, live URL), the doc fixes from it and decisions D44-D47 | Approved the fixes and the decisions |

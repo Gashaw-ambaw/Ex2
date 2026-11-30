@@ -21,7 +21,7 @@ Taking attendance by hand costs lecture time, and a simple self-service tool is 
 
 **In scope**
 - In-class attendance (F1) with identity and presence checks and a photo-based head count.
-- A spreadsheet for the lecturer (downloadable; Google Sheets as an add-on).
+- A spreadsheet for the lecturer (a downloadable CSV file; Google Sheets optional, not built).
 - The other features at the levels below.
 
 **Out of scope**
@@ -66,13 +66,13 @@ Written in English, in Markdown.
 
 Live: https://ex2-production.up.railway.app (the lecturer password comes from the owner).
 
-Local run (Python 3.13; Windows; on Linux or macOS use `.venv/bin`). Not tried on a fresh install.
+Local run (Python 3.13; Windows; on Linux or macOS use `.venv/bin`). A clean checkout was tried on one Windows laptop (30/11): install, start with fake keys, main pages load (MEASURED); not tried on a fresh machine.
 
     python -m venv .venv
     .venv/Scripts/pip install -r requirements-dev.txt
     .venv/Scripts/uvicorn app.main:create_app --factory
 
-Environment variables (names only): `LECTURER_PASSWORD`, `SECRET_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BASE_URL`, `DB_PATH`; optional `LLM_API_KEY` (F4, F5) and `GITHUB_TOKEN` (F5). Set them before the run.
+Environment variables (names only): `LECTURER_PASSWORD`, `SECRET_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BASE_URL`, `DB_PATH`; optional `LLM_API_KEY` (F4, F5) and `GITHUB_TOKEN` (F5). Set them before the run (PowerShell: `$env:NAME="value"`; local values: `BASE_URL=http://127.0.0.1:8000`, `DB_PATH=local.db`). The app reads no `.env` file.
 
 Usage: the lecturer signs in at `/login`, uploads a roster on Roster (`sample_data/roster.csv`), then Class → Start class → Open attendance and shows the QR. Students scan it with a phone; comments, polls and "Check my repo" are at `/c`.
 

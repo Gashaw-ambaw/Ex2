@@ -15,8 +15,9 @@ Attendance (F1), comments (F2) and polls (F3) work end to end on real Android de
 | F2 Comments, F3 Polls | Met | `test_log.md`: F2 live check, F3 live check |
 | F4 Lecture summary (thin) | Met, with limits: a real Hebrew lecture transcript (length not verified), judged by me; needs a Zoom transcript. | `test_log.md`: F4 live check |
 | F5 Repo report (thin) | Met, with limits: 4 repos; short Hebrew remarks instead of ratings (D41, changed 30/11); a remark can be wrong. | `test_log.md`: F5 live check |
-| Documents | Met: all listed in the README, final 30/11 | `README.md` |
-| Code, tests, quick start | 545 automated tests pass (MEASURED, pytest, 30/11). Quick start: README.md. | `tests/`, `README.md` |
+| Documents | Met, with a limit: all listed in the README, final 30/11; the NFRs trace to decisions, the SoW or the plan, not to use cases (SRS B1). | `README.md` |
+| Code, tests, quick start | 545 automated tests pass (MEASURED, pytest, 30/11). Quick start: README.md; a clean checkout installed and showed the main pages with fake keys on one Windows laptop (MEASURED, 30/11), not on a fresh machine. | `tests/`, `README.md` |
+| Results document | Met: what passed and what was not tested are in this file; failures and their fixes are in `test_log.md` (for example the S4 duplicate-filter bug and the missing Hebrew remarks before the retry). | this file, `test_log.md` |
 | Live demo | 8/12/2026, not yet | |
 
 ## Key results

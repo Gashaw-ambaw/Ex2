@@ -1,6 +1,6 @@
 # Software Requirements Specification – Ex2 Web-based Teaching Tool
 
-Status: final, 30/11/2026 (first draft 21/11). Read with `decisions.md` (D1-D43).
+Status: final, 30/11/2026 (first draft 21/11). Read with `decisions.md` (D1-D47).
 This SRS says WHAT the system does. `decisions.md` says why, and the SDD says how. Use cases are in `use_cases.md`.
 
 ## 1. Introduction
@@ -21,7 +21,7 @@ Problem, scope and the five features (F1 to F5): `README.md`. F1, in-class atten
 - **Device:** a browser identified by a cookie.
 
 ### 1.4 References
-`README.md`, `decisions.md` (D1-D43), `use_cases.md` (UC-00 to UC-13), `sow.md`, `project_plan.md`, and the assignment text.
+`README.md`, `decisions.md` (D1-D47), `use_cases.md` (UC-00 to UC-13), `sow.md`, `project_plan.md`, and the assignment text.
 
 ### 1.5 How requirements are written
 - IDs follow D20: `FR-nn` (functional), `NFR-nn` (non-functional). Spikes are `S1-S6`, decisions `Dn`. An ID is never reused; a removed item is marked "retired".
@@ -123,8 +123,8 @@ The assumptions are in `sow.md` section 6 (line 60) and are not copied here. One
 | NFR-02 | let a registered student mark with a scan and one tap after the one-time registration | F1 | Must | D8; README | S1 |
 | NFR-03 | **TARGET (ESTIMATE, not a guarantee):** at least 95% of present students are marked within the window | F1 | Should | project_plan.md:11; sow.md:33 | S2 |
 | NFR-04 | **TARGET (ESTIMATE, not a guarantee):** the lecturer needs 3-4 actions per class (open, photo, close, export), done through FR-02, FR-05 and FR-07 | F1 | Should | project_plan.md:12; sow.md:33; FR-02, FR-05, FR-07 | |
-| NFR-05 | **TARGET:** handle simultaneous marks (`LOAD_SIM_MARKS`, **OPEN**) | F1 | Should | project_plan.md §2; sow.md:33 | S2 |
-| NFR-06 | be served over HTTPS (browsers allow location only in a secure context; **not verified, check in S1**) | All | Must | project_plan.md §5 (S1) | S1, S3 |
+| NFR-05 | **TARGET:** handle simultaneous marks (`LOAD_SIM_MARKS`) | F1 | Should | project_plan.md §2; sow.md:33 | S2 |
+| NFR-06 | be served over HTTPS (browsers allow location only in a secure context, not verified; the app runs over HTTPS, checked in S1) | All | Must | project_plan.md §5 (S1) | S1, S3 |
 | NFR-07 | keep the lecturer password in an environment variable and real personal data out of the repo; tests use synthetic data | All | Must | D14, D5 | |
 | NFR-08 | store no ID numbers, and no identity with comments and poll answers | F1, F2, F3 | Must | D8, D10, D11 | |
 | NFR-09 | apply one retention rule: everything stored is kept until the end of the semester, then deleted; uploaded files are deleted after processing; the F5 student report is not stored; F5 limit counters reset daily; the checklist and the class location are kept until changed | All | Must | D21 | |
@@ -232,7 +232,7 @@ The Test column is filled in the STP. Several test cases verify each FR. NFR-01 
 | B4 | Decided (no decision ID; statuses follow D16 and D18): attendance statuses (normal and unverified only; source is a separate field) and the poll refresh (`REFRESH_SEC` with a manual refresh control). `use_cases.md` UC-08 step 3 now says 20 s. |
 | B5 | Decided: a reset only removes the mark. The lecturer can add one by hand. Fixed in `use_cases.md` UC-05 5d. |
 | B6 | OPEN numbers: supported browsers, `JOB_TIMEOUT_SEC`. |
-| B7 | HTTPS (NFR-06): basis not verified, check in S1. The 95% and the 3-4 actions are ESTIMATE targets. |
+| B7 | HTTPS (NFR-06): the app is served over HTTPS (S1); the secure-context rule itself was not verified. The 95% and the 3-4 actions are ESTIMATE targets. |
 | B8 | `sow.md:18` accepts a transcript or a short recording. The transcript is in FR-12; the recording is Appendix C. Hebrew is in scope. |
 | B9 | D10 and D11 describe hide, delete and retry as part of the feature. They are optional (Appendix C), as decided. |
 | B10 | The SoW cut order (F5 first, then F4; F1-F3 protected, `sow.md:53`) is a SoW fact; the Priority column does not encode it. |

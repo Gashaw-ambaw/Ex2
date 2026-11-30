@@ -72,12 +72,12 @@ Also: a survey of existing tools for the tools report.
 
 | Date | Goal | Status |
 |---|---|---|
-| 18-19/11 | SoW. Repo documents brought up to date. Tools report. | SoW draft written; tools report not started |
-| 19-20/11 | SRS draft, human review, SRS closed. SDD, EDD, test plan. | SRS and SDD drafts written; human review not verified; EDD and test plan not started |
-| 24-26/11 | F1 end to end on real phones, S2 load check, rehearsal. | Step 1 done (24/11) |
+| 18-19/11 | SoW. Repo documents brought up to date. Tools report. | SoW draft written; tools report written 25-29/11 |
+| 19-20/11 | SRS draft, human review, SRS closed. SDD, EDD, test plan. | SRS and SDD drafts written; human review not verified; EDD drafted 21/11, test plan 22/11 |
+| 24-26/11 | F1 end to end on real phones, S2 load check, rehearsal. | F1 built and live-checked 24-26/11; S2 and the rehearsal 26/11 |
 | 27/11 | F2, F3. | Built and live-checked 26/11 (`test_log.md`) |
 | 28/11 | F4 thin slice; S4 if F1 is stable. | S4 built 27/11, live check 28/11 (`test_log.md`); F4 built and live-checked 28/11, with the longer summary, the download and the titles (`test_log.md`) |
 | 29/11 | F5 thin slice, tools report, results, README. | F5 built and live-checked 28/11; second F5 check, S3 partly, tools report, results, README quick start and test results (stp.md section 5) on 29/11 |
 | 30/11 | Final check and submission (by 23:59). | Final check done |
 
-S3 was done on 29-30/11 (section 5). A rehearsal with 2-3 people is planned on 26/11; the in-class demo is on 8/12/2026.
+S3 was done on 29-30/11 (section 5). A rehearsal with 2 testers was run on 26/11; the in-class demo is on 8/12/2026.

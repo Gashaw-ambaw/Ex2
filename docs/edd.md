@@ -1,14 +1,14 @@
 # Engineering Design Document
 
-Status: final, 30/11/2026 (first draft 21/11). Read with `sdd.md`, `srs.md` and `decisions.md` (D1-D43). IDs follow D20.
+Status: final, 30/11/2026 (first draft 21/11). Read with `sdd.md`, `srs.md` and `decisions.md` (D1-D47). IDs follow D20.
 Tags: [A] assignment, [SRS], [SDD], [UC] `use_cases.md`, [Dn] decision, [U21] my answer 21/11/2026, [S1] spike S1 (`test_log.md`), [code] checked in the installed library, [P] proposal (not a decision), [U22] my answer 22/11/2026.
 
 ## 1. Scope and stack
 
 - This EDD gives the low-level class and sequence diagrams [A], the schema and the session details that the SDD leaves to it (sdd.md:4). F1 (FR-01 to FR-07) is in depth; F2-F3 are short; F4-F5 are thin [D6].
-- Stack: Python 3.13, FastAPI, uvicorn with one worker, SQLite through plain `sqlite3` (no ORM), Jinja2 pages with a little JS (polling, the checklist rows, opening all notes), Pico.css classless 2.0.6 with a short own style, Hebrew labels of stored English words in `app/labels.py`, Authlib for Google sign-in, `segno` for the QR (not verified) [U21, S1]. Host: Railway Trial [U21, D23].
+- Stack: Python 3.13, FastAPI, uvicorn with one worker, SQLite through plain `sqlite3` (no ORM), Jinja2 pages with a little JS (polling, the checklist rows, opening all notes), Pico.css classless 2.0.6 with a short own style, Hebrew labels of stored English words in `app/labels.py`, Authlib for Google sign-in, `segno` for the QR (a phone scanned it, `test_log.md` 25/11) [U21, S1]. Host: Railway Trial [U21, D23].
 - One worker is required, because the job boot-id rule and the in-memory login counter depend on it [U21, S1]. Every data-changing action is a POST, and no GET writes to the database [U21, S1].
-- C-01 is five thin controllers with routes only and no logic [U21]. Each other component is one service class with its SQL in private methods [U21]. One `app/` package with one module per component (for example `roster.py`, `attendance.py`); tests in `tests/` [U22].
+- C-01 is five thin controllers with routes only and no logic [U21]. The controllers are groups of route functions in `app/main.py`, not classes. Each other component is one service class with its SQL in private methods [U21]. One `app/` package with one module per component (for example `roster.py`, `attendance.py`); tests in `tests/` [U22].
 - Infrastructure classes (not components) [U21]: `Settings` (env vars and parameters), `Db` (one sqlite3 connection per call; creates the tables), `Clock` (UTC now, Israel time for display; set in tests), `JobRunner` (the S1 job design).
 - Times are stored in UTC and shown in Israel time [U21]. A session date is the Israel date [P].
 
@@ -250,7 +250,7 @@ Changed 30/11 [P]: the checklist rows write back to the same text. `remarks()` k
 
 ## 3. Schema
 
-SQLite, times as UTC ISO text [U21]. Fields and keys are [P] unless tagged. "Delete" means the end-of-semester script deletes the rows [SDD, D21].
+SQLite, times as UTC ISO text [U21]. Fields and keys are [P] unless tagged. "Delete" means the end-of-semester script deletes the rows [SDD, D21] (proposal, not built).
 
 | Table | Fields and keys | Owner | Delete |
 |---|---|---|---|
@@ -533,4 +533,5 @@ F2-F5 in short: FR-08/09 CommentService, `comments`; FR-10/11 PollService, `poll
 - S2: QR timing (`QR_ROTATE_SEC`, `SUBMIT_SEC`, `ATT_WINDOW_SEC`) and up to 100 simultaneous marks on one SQLite file. Local load check done 26/11 (`test_log.md`); QR timing calibration and Railway not verified.
 - S3: a flag, not a block (D9); checked 29-30/11 inside and outside (`test_log.md`). The "no class location set" rule is a proposal. **Risk:** laptop geolocation can be inaccurate when the lecturer uses "Use my current location" (not verified, test in S3).
 - S6: done (SRS 3.4, D42).
-- Not verified: `segno`, the 120-day cookies, the WhatsApp in-app browser and the 100 test-user cap [S1].
+- Not verified: the 120-day cookies, the WhatsApp in-app browser and the 100 test-user cap [S1].
+- `segno`: a phone scanned the QR (`test_log.md`, 25/11); a scan from about 3 m is not verified.

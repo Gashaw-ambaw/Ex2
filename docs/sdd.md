@@ -1,6 +1,6 @@
 # Software Design Document
 
-Status: final, 30/11/2026 (first draft 21/11). Read with `srs.md` and `decisions.md` (D1-D43). IDs follow D20.
+Status: final, 30/11/2026 (first draft 21/11). Read with `srs.md` and `decisions.md` (D1-D47). IDs follow D20.
 This SDD says how the system is split into components and how they connect. Requirements are in the SRS. Classes, sequences, schema and session details are in the EDD.
 
 ## 1. Context
@@ -118,7 +118,7 @@ Every FR-01 to FR-20 appears in section 3. FR-16 to FR-20 are cross-cutting or s
 | NFR-06 | deployment (section 6) |
 | NFR-07 | C-02 and deployment |
 | NFR-08 | C-03, C-07, C-08 |
-| NFR-09 | all data owners and the delete script |
+| NFR-09 | all data owners and the delete script (proposal, not built) |
 | NFR-10 | C-09 |
 | NFR-11 | C-01 (interface), C-09 (output language) |
 | NFR-12 | repo and README |
