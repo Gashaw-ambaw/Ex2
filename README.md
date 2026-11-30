@@ -10,6 +10,12 @@ Ex2 is a web app for one class: QR attendance with a photo head count, anonymous
 
 [Watch the demo (4:15, Hebrew captions, no sound)](demo/Ex2_demo.mp4). Recorded with demo data; external services are simulated.
 
+
+
+https://github.com/user-attachments/assets/f860e391-cd2c-4c0a-802f-8b4cca497afe
+
+
+
 ## Problem
 
 Taking attendance by hand costs lecture time, and a simple self-service tool is easy to cheat. It must be simple but reliable enough to trust, and answer two questions: **identity** (is this person enrolled?) and **presence** (is this person in the class now?).
