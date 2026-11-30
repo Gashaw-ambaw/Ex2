@@ -18,6 +18,10 @@
   .item .remove { grid-row: 2; grid-column: 5; width: 100%; padding: 0; line-height: 1;
                   height: calc(1.5rem + var(--pico-form-element-spacing-vertical) * 2 + 2px); }
   .adds button { margin: 0 0 0.4rem; padding: 0.35rem 0.7rem; }
+  /* The class table scrolls sideways; the model note under a repo stays within the screen. */
+  tr:has(+ tr.note) td { border-block-end: 0; }
+  .note div { position: sticky; inset-inline-start: 0; max-inline-size: calc(100vw - 4rem); overflow-wrap: anywhere; }
+  .note details, .note ul { margin: 0; }
   @media (min-width: 768px) {
     .item, .head { grid-template-columns: 2rem 2fr 2fr 1fr 1fr 2.4rem; }
     .item { --pico-form-element-spacing-vertical: 0.2rem; }
@@ -154,29 +158,32 @@
 {% if not overview.job %}
 <p>עדיין אין בדיקה כיתתית.</p>
 {% elif overview.rows %}
+<p>הערות המודל: נכתב על ידי מודל, ייתכנו טעויות</p>
 <div style="overflow-x: auto;">
 <table>
   <tr>
     <th>מאגר</th>
     {% for item in overview["items"] %}<th>{{ item.filename }}</th>{% endfor %}
     <th>דגלים</th>
-    <th>נכתב על ידי מודל, ייתכנו טעויות</th>
   </tr>
   {% for row in overview.rows %}
   <tr{% if row.flags %} class="flagged"{% endif %}>
     <td><a href="{{ row.url }}" rel="noreferrer">{{ row.repo }}</a></td>
     {% for status in row.statuses %}<td>{{ status }}</td>{% endfor %}
     <td>{{ row.flags|label }}</td>
-    <td style="min-width: 18rem;">
-      {% if row.remarks %}{% for remark in row.remarks %}<div dir="auto">{{ remark }}</div>{% endfor %}
-      {% elif row.accessible %}בדיקת המודל אינה זמינה.{% endif %}
-    </td>
   </tr>
+  {% if row.accessible %}
+  {# The model's remarks: a closed row under the repo, across all the columns. #}
+  <tr class="note"><td colspan="{{ overview["items"]|length + 2 }}"><div>
+    {% if row.remarks %}
+    <details><summary>הערת מודל</summary><ul>{% for remark in row.remarks %}<li><bdi>{{ remark }}</bdi></li>{% endfor %}</ul></details>
+    {% else %}בדיקת המודל אינה זמינה.{% endif %}
+  </div></td></tr>
+  {% endif %}
   {% endfor %}
   <tr>
     <th>כיתה</th>
     {% for item in overview["items"] %}<td>{{ item.counts or "-" }}</td>{% endfor %}
-    <td></td>
     <td></td>
   </tr>
 </table>

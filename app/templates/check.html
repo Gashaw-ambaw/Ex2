@@ -12,7 +12,6 @@
   .report .warn span { font-weight: 700; }
   /* The links table: a narrow status column; the link takes the rest and may break anywhere. */
   .report.links th:first-child, .report.links td:first-child { width: 1%; white-space: nowrap; }
-  details summary::after { float: inline-end; }  /* Pico floats the arrow to the right; follow the page. */
   .report .range { display: none; white-space: nowrap; }
   @media (max-width: 767px) {
     .report th, .report td { font-size: 0.8rem; padding-inline: 0.2rem; }
@@ -101,7 +100,7 @@
 {% endif %}
 <h3>נכתב על ידי מודל, ייתכנו טעויות</h3>
 {% if report.remarks %}
-<ul>{% for remark in report.remarks %}<li><bdi>{{ remark }}</bdi></li>{% endfor %}</ul>
+<details><summary>הערת מודל</summary><ul>{% for remark in report.remarks %}<li><bdi>{{ remark }}</bdi></li>{% endfor %}</ul></details>
 {% else %}
 <p>בדיקת המודל אינה זמינה.</p>
 {% endif %}

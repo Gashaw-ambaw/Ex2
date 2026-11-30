@@ -114,15 +114,17 @@ def test_report_links_tc90(student, github):
 # TC-90: the report marks what code checked and what a model wrote (UC-11 s6).
 def test_report_tc90(app, student, llm):
     student.get("/check")
-    llm.reply = "Remark <one>.\nTwo.\nThree."
+    llm.reply = "הערה <one>.\nשתיים.\nשלוש."
     reply = check(student)
     assert reply.status_code == 200
     page = reply.text
     for text in (
         "דוח: <span dir=\"ltr\">some-user/repo-a</span>", "נבדק בקוד: קבצים", "נבדק בקוד: קישורים ב-README",
-        "נכתב על ידי מודל, ייתכנו טעויות", "Remark &lt;one&gt;.",
+        "נכתב על ידי מודל, ייתכנו טעויות", "הערה &lt;one&gt;.",
     ):
         assert text in page, text
+    # The remarks are folded, closed.
+    assert "<details><summary>הערת מודל</summary><ul><li><bdi>הערה &lt;one&gt;.</bdi></li>" in cells(page)
     # The one link is fine: a summary line, and the link row inside the closed list.
     assert "<p>קישורים תקינים: 1 מתוך 1.</p>" in page and "שבורים" not in page and "לא אומתו" not in page
     assert "<details><summary>קישורים תקינים (1)</summary>" in cells(page)
@@ -175,6 +177,7 @@ def test_model_off_page_tc88(student, llm):
     llm.error = RuntimeError("down")
     page = check(student).text
     assert "בדיקת המודל אינה זמינה." in page and "נבדק בקוד: קבצים" in page
+    assert "הערת מודל" not in page
 
 
 # TC-94: the lecturer pages need the password.
@@ -245,14 +248,19 @@ def test_upload_errors_tc92(app, lecturer):
 
 # TC-94: run, table with statuses, counts row and remarks.
 def test_run_and_table_tc94(lecturer, llm):
-    llm.reply = "Remark <one>.\nTwo.\nThree."
+    llm.reply = "הערה <one>.\nשתיים.\nשלוש."
     reply = lecturer.post("/repos/run", data={"link": [LINK, "https://github.com/u/secret"]})
     assert reply.status_code == 303 and reply.headers["location"] == "/repos"
     page = lecturer.get("/repos").text
     for text in ("some-user/repo-a", "u/secret", "פרטי או לא נמצא", "<td>תקין (3.9 KB)</td>",
                  "<td>קצר מדי (2.0 KB)</td>", "<td>חסר</td>",
-                 "Remark &lt;one&gt;.", "תקין: 1 (מאגרים: 1)", "נכתב על ידי מודל, ייתכנו טעויות"):
+                 "הערה &lt;one&gt;.", "תקין: 1 (מאגרים: 1)", "נכתב על ידי מודל, ייתכנו טעויות"):
         assert text in page, text
+    # One warning above the table, no remarks column; the remarks are a closed row under the repo.
+    assert "<p>הערות המודל: נכתב על ידי מודל, ייתכנו טעויות</p>" in page
+    assert "<th>נכתב על ידי מודל" not in page and "min-width: 18rem" not in page
+    assert page.count('<tr class="note">') == 1  # not for the private repo
+    assert '<tr class="note"><td colspan="8"><div><details><summary>הערת מודל</summary>' in cells(page)
     assert REFRESH not in page
 
 

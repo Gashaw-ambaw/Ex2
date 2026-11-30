@@ -53,6 +53,7 @@
     .pair input[type="file"] { flex: 0 1 auto; }
     .pair button { margin: 0; }
     form[action="/roster/add"] button, form[action="/roster/email"] button { display: block; }
+    details summary::after { float: inline-end; }  /* Pico floats the arrow to the right; follow the page. */
     @media (max-width: 767px) {
       /* On a phone the filled main action is full width; "Check my repo" is an outline button. */
       button[type="submit"]:not(.secondary) { width: 100%; }
