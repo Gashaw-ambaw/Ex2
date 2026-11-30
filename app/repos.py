@@ -371,17 +371,23 @@ class RepoReviewService:
                  for item in parse_checklist(self.checklist())]
         rows = []
         for row in results:
-            # The status with the size, for example "too long (5.8 KB)". A missing file has no size.
-            statuses = {
-                i["filename"].lower(): label(i["status"]) if i["kb"] is None else f"{label(i['status'])} ({i['kb']:.1f} KB)"
-                for i in json.loads(row["layer1_json"] or "[]")
-            }
+            found = {i["filename"].lower(): i for i in json.loads(row["layer1_json"] or "[]")}
+            # The file result per checklist item; None: no repo result, or the file was added after the run.
+            cells = [found.get(item["filename"].lower()) for item in items]
+            accessible = bool(row["accessible"])
             rows.append({
                 "repo": row["repo_url"].removeprefix("https://github.com/"),
                 "url": row["repo_url"],
-                "statuses": [statuses.get(item["filename"].lower(), "-") for item in items],
+                "cells": cells,
+                "ok": sum(bool(c) and c["status"] == "ok" for c in cells) if accessible else None,
                 "flags": row["flags"],
-                "accessible": bool(row["accessible"]),
+                "accessible": accessible,
                 "remarks": json.loads(row["ratings_json"]) if row["ratings_json"] else None,
             })
+        for index, item in enumerate(items):
+            column = [r["cells"][index] for r in rows if r["cells"][index]]
+            item["ok_count"] = f"{sum(c['status'] == 'ok' for c in column)}/{len(column)}" if column else None
+        # Most problems (fewest ok files) first; the sort is stable, so ties keep the CSV order.
+        # Repos with no result come last.
+        rows.sort(key=lambda r: len(items) + 1 if r["ok"] is None else r["ok"])
         return {"job": job, "items": items, "rows": rows}

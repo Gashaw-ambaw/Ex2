@@ -132,7 +132,7 @@ def test_report_tc90(app, student, llm):
     # One table row per file: status with icon and word, topic, file name, size, required range.
     for text in (
         row("ok", "✓", "תקין", "Problem and scope", "README.md", "3.9", "3-5"),
-        row("warn", "!", "קצר מדי", "SRS", "SRS.md", "2.0", "3-5"),
+        row("warn", "▼", "קצר מדי", "SRS", "SRS.md", "2.0", "3-5"),
         row("bad", "✗", "חסר", "Algorithm description", "algorithm.md", "-", "3-5"),
     ):
         assert text in cells(page), text
@@ -246,16 +246,58 @@ def test_upload_errors_tc92(app, lecturer):
     assert count(app, "jobs") == 0
 
 
+def matrix_cell(css, icon, status, kb, required):
+    """A file cell of the class table."""
+    size = f"\u2066{kb} KB\u2069, " if kb else ""
+    below = f'<small><bdi dir="ltr">{kb}</bdi></small>' if kb else ""
+    return (f'<td class="{css}" title="{status}, {size}טווח \u2066{required}\u2069">'
+            f'<span aria-hidden="true">{icon}</span><span class="sr">{status}</span>{below}</td>')
+
+
+# TC-94: the rows are sorted by the number of problems; each has its flag, badge and note.
+def test_matrix_rows_tc94(lecturer, github):
+    github.repos["u/all"] = {"a.md": 1500, "b.md": 3000, "README.md": 10}
+    github.repos["u/none"] = {"main.py": 10}
+    lecturer.post("/repos/checklist", data={"checklist": "A: a.md | 1-2\nB: b.md | 1-2"})
+    links = [f"https://github.com/u/{name}" for name in ("all", "secret", "none")]
+    lecturer.post("/repos/run", data={"link": links})
+    page = cells(lecturer.get("/repos").text)
+    places = [page.find(f">u/{name}</a>") for name in ("none", "all", "secret")]
+    assert -1 not in places and places == sorted(places), places
+    assert '<span class="badge bad"><bdi dir="ltr">0/2</bdi></span>' in page
+    assert '<span class="badge warn"><bdi dir="ltr">1/2</bdi></span>' in page
+    assert matrix_cell("warn", "▲", "ארוך מדי", "2.9", "1-2") in page
+    # The flag is under the repo name; a repo with no result has no badge and no note.
+    assert 'u/secret</a><small class="flag">⚑ פרטי או לא נמצא</small></th><td>-</td><td>-</td><td>-</td></tr>' in page
+    assert page.count('<tr class="note"><td colspan="4"><div>') == 2
+    assert "<details open" not in page
+
+
+def test_all_ok_badge_tc94(lecturer):
+    lecturer.post("/repos/checklist", data={"checklist": "Readme: README.md | 3-5"})
+    lecturer.post("/repos/run", data={"link": LINK})
+    assert '<span class="badge ok"><bdi dir="ltr">1/1</bdi></span>' in lecturer.get("/repos").text
+
+
 # TC-94: run, table with statuses, counts row and remarks.
 def test_run_and_table_tc94(lecturer, llm):
     llm.reply = "הערה <one>.\nשתיים.\nשלוש."
     reply = lecturer.post("/repos/run", data={"link": [LINK, "https://github.com/u/secret"]})
     assert reply.status_code == 303 and reply.headers["location"] == "/repos"
     page = lecturer.get("/repos").text
-    for text in ("some-user/repo-a", "u/secret", "פרטי או לא נמצא", "<td>תקין (3.9 KB)</td>",
-                 "<td>קצר מדי (2.0 KB)</td>", "<td>חסר</td>",
+    for text in ("some-user/repo-a", "u/secret", "פרטי או לא נמצא",
                  "הערה &lt;one&gt;.", "תקין: 1 (מאגרים: 1)", "נכתב על ידי מודל, ייתכנו טעויות"):
         assert text in page, text
+    # One symbol per file cell, the size left to right, the full text in the title.
+    for text in (matrix_cell("ok", "✓", "תקין", "3.9", "3-5"),
+                 matrix_cell("warn", "▼", "קצר מדי", "2.0", "3-5"),
+                 matrix_cell("bad", "✗", "חסר", None, "3-5"),
+                 '<td><span class="badge warn"><bdi dir="ltr">1/6</bdi></span></td>'):
+        assert text in cells(page), text
+    assert "(2.0 KB)</td>" not in page and "<th>דגלים</th>" not in page
+    # The legend and the button that opens all the notes; it shows only with JavaScript.
+    assert '<span class="warn">▲ ארוך מדי</span>' in page and "המספר הוא הגודל ב-KB." in page
+    assert '<button type="button" id="all-notes" class="secondary" hidden>פתיחת כל ההערות</button>' in page
     # One warning above the table, no remarks column; the remarks are a closed row under the repo.
     assert "<p>הערות המודל: נכתב על ידי מודל, ייתכנו טעויות</p>" in page
     assert "<th>נכתב על ידי מודל" not in page and "min-width: 18rem" not in page

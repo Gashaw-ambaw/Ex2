@@ -7,8 +7,6 @@
   table.report { display: table; width: 100%; overflow: visible; }
   .report th, .report td { padding-block: 0.4rem; padding-inline: 0.4rem; vertical-align: top; }
   .report td:nth-child(2), .report td:nth-child(3) { overflow-wrap: anywhere; }
-  .report .warn { color: #7a4a00; }
-  .report .bad { color: #8a0018; }
   .report .warn span { font-weight: 700; }
   /* The links table: a narrow status column; the link takes the rest and may break anywhere. */
   .report.links th:first-child, .report.links td:first-child { width: 1%; white-space: nowrap; }
@@ -23,7 +21,7 @@
 {% block content %}
 {# A status has an icon and a word, never colour alone. Used by the files table and the links table. #}
 {% macro status_cell(status) -%}
-  {%- set css, icon = ("ok", "✓") if status == "ok" else ("bad", "✗") if status in ("missing", "broken") else ("warn", "!") -%}
+  {%- set css, icon = status|mark -%}
   <td class="{{ css }}"><span aria-hidden="true">{{ icon }}</span> {{ status|label }}</td>
 {%- endmacro %}
 {% macro link_table(items) %}

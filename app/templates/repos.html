@@ -18,8 +18,26 @@
   .item .remove { grid-row: 2; grid-column: 5; width: 100%; padding: 0; line-height: 1;
                   height: calc(1.5rem + var(--pico-form-element-spacing-vertical) * 2 + 2px); }
   .adds button { margin: 0 0 0.4rem; padding: 0.35rem 0.7rem; }
-  /* The class table scrolls sideways; the model note under a repo stays within the screen. */
-  tr:has(+ tr.note) td { border-block-end: 0; }
+  /* The class matrix: wider than the page text on a computer; on a phone it scrolls inside its box.
+     The repo name stays at the start edge and the model note stays within the screen. */
+  .matrix { inline-size: min(80rem, 100vw - 3rem); margin-inline: calc(50% - min(40rem, 50vw - 1.5rem));
+            overflow-x: auto; position: relative; }  /* Keeps the hidden words (.sr) inside the box. */
+  .matrix table { display: table; table-layout: fixed; inline-size: 100%; }
+  .matrix col.repo { inline-size: 14rem; }
+  .matrix col.sum { inline-size: 5rem; }
+  .matrix th, .matrix td { text-align: center; vertical-align: top; padding: 0.35rem 0.3rem; overflow-wrap: anywhere; }
+  .matrix thead th { font-size: 0.75rem; }
+  .matrix .repo { text-align: start; position: sticky; inset-inline-start: 0; background: #fff; }
+  .matrix a, .matrix small { display: block; }
+  .matrix a { text-align: end; }
+  .matrix small { font-size: 0.75rem; line-height: 1.3; }
+  .matrix tr.flagged th { background: #fff3cd; }
+  .matrix .badge { display: inline-block; padding: 0 0.4rem; border: 1px solid currentcolor; border-radius: 1rem; }
+  .matrix tr.note td { text-align: start; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .legend span { margin-inline-end: 0.9rem; white-space: nowrap; }
+  @media (max-width: 767px) { .matrix col.repo { inline-size: 8rem; } }
+  tr:has(+ tr.note) > * { border-block-end: 0; }
   .note div { position: sticky; inset-inline-start: 0; max-inline-size: calc(100vw - 4rem); overflow-wrap: anywhere; }
   .note details, .note ul { margin: 0; }
   @media (min-width: 768px) {
@@ -159,34 +177,66 @@
 <p>עדיין אין בדיקה כיתתית.</p>
 {% elif overview.rows %}
 <p>הערות המודל: נכתב על ידי מודל, ייתכנו טעויות</p>
-<div style="overflow-x: auto;">
-<table>
-  <tr>
-    <th>מאגר</th>
-    {% for item in overview["items"] %}<th>{{ item.filename }}</th>{% endfor %}
-    <th>דגלים</th>
-  </tr>
+<p class="legend">
+  {% for status in ["ok", "missing", "too long", "too short"] %}{% set css, icon = status|mark %}<span class="{{ css }}">{{ icon }} {{ status|label }}</span>{% endfor %}
+  המספר הוא הגודל ב-KB.
+</p>
+<p><button type="button" id="all-notes" class="secondary" hidden>פתיחת כל ההערות</button></p>
+{% set total = overview["items"]|length %}
+<div class="matrix">
+{# A fixed layout: the repo and summary columns have a width, the file columns share the rest. #}
+<table style="min-inline-size: calc(14rem + 5rem + {{ total }} * 4.5rem);">
+  <colgroup><col class="repo"><col class="sum">{% for item in overview["items"] %}<col>{% endfor %}</colgroup>
+  <thead>
+    <tr>
+      <th scope="col" class="repo">מאגר</th>
+      <th scope="col">סיכום</th>
+      {% for item in overview["items"] %}<th scope="col"><bdi dir="ltr">{{ item.filename }}</bdi></th>{% endfor %}
+    </tr>
+  </thead>
+  <tbody>
   {% for row in overview.rows %}
   <tr{% if row.flags %} class="flagged"{% endif %}>
-    <td><a href="{{ row.url }}" rel="noreferrer">{{ row.repo }}</a></td>
-    {% for status in row.statuses %}<td>{{ status }}</td>{% endfor %}
-    <td>{{ row.flags|label }}</td>
+    {# A flag never blocks: a mark under the repo name. #}
+    <th scope="row" class="repo"><a href="{{ row.url }}" rel="noreferrer" dir="ltr">{{ row.repo }}</a>{% if row.flags %}<small class="flag">⚑ {{ row.flags|label }}</small>{% endif %}</th>
+    {% if row.ok is none %}<td>-</td>{% else %}<td><span class="badge {{ 'ok' if row.ok == total else 'bad' if row.ok == 0 else 'warn' }}"><bdi dir="ltr">{{ row.ok }}/{{ total }}</bdi></span></td>{% endif %}
+    {% for cell in row.cells %}
+    {% if cell %}
+    {% set css, icon = cell.status|mark %}
+    {% set size = "%.1f"|format(cell.kb) if cell.kb is not none else "" %}
+    {# \u2066 and \u2069 keep a number left to right inside the Hebrew title. #}
+    <td class="{{ css }}" title="{{ cell.status|label }}, {% if size %}{{ "\u2066" }}{{ size }} KB{{ "\u2069" }}, {% endif %}טווח {{ "\u2066" }}{{ "%g-%g"|format(cell.min_kb, cell.max_kb) }}{{ "\u2069" }}"><span aria-hidden="true">{{ icon }}</span><span class="sr">{{ cell.status|label }}</span>{% if size %}<small><bdi dir="ltr">{{ size }}</bdi></small>{% endif %}</td>
+    {% else %}<td>-</td>{% endif %}
+    {% endfor %}
   </tr>
   {% if row.accessible %}
   {# The model's remarks: a closed row under the repo, across all the columns. #}
-  <tr class="note"><td colspan="{{ overview["items"]|length + 2 }}"><div>
+  <tr class="note"><td colspan="{{ total + 2 }}"><div>
     {% if row.remarks %}
     <details><summary>הערת מודל</summary><ul>{% for remark in row.remarks %}<li><bdi>{{ remark }}</bdi></li>{% endfor %}</ul></details>
     {% else %}בדיקת המודל אינה זמינה.{% endif %}
   </div></td></tr>
   {% endif %}
   {% endfor %}
+  {# Per file: how many of the checked repos are ok. The title has the counts of every status. #}
   <tr>
-    <th>כיתה</th>
-    {% for item in overview["items"] %}<td>{{ item.counts or "-" }}</td>{% endfor %}
+    <th scope="row" class="repo">כיתה: תקינים</th>
     <td></td>
+    {% for item in overview["items"] %}<td{% if item.counts %} title="{{ item.counts }}"{% endif %}>{% if item.ok_count %}<bdi dir="ltr">{{ item.ok_count }}</bdi>{% else %}-{% endif %}</td>{% endfor %}
   </tr>
+  </tbody>
 </table>
 </div>
+<script>
+(function () {
+  var button = document.getElementById("all-notes"), notes = document.querySelectorAll(".note details"), open = false;
+  button.hidden = !notes.length;
+  button.addEventListener("click", function () {
+    open = !open;
+    notes.forEach(function (note) { note.open = open; });
+    button.textContent = open ? "סגירת כל ההערות" : "פתיחת כל ההערות";
+  });
+})();
+</script>
 {% endif %}
 {% endblock %}

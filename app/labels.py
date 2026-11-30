@@ -1,4 +1,4 @@
-"""Hebrew labels of the words that are stored in English (status, source, flag, check result), for the pages.
+"""Hebrew labels of the words that are stored in English (status, source, flag, check result), for the pages, and the file status symbols.
 The database, the checks and the CSV export keep the English words."""
 
 LABELS = {
@@ -23,6 +23,16 @@ LABELS = {
     "not checked: GitHub limit, run again in about an hour": "לא נבדק: מגבלת GitHub. יש להריץ שוב בעוד כשעה",
     "no README": "אין README",
 }
+
+
+# The colour class and the symbol of a status, the same on /check and /repos. The shapes differ, not only colours.
+MARKS = {"ok": ("ok", "✓"), "too long": ("warn", "▲"), "too short": ("warn", "▼"),
+         "missing": ("bad", "✗"), "broken": ("bad", "✗")}
+
+
+def mark(status):
+    """(colour class, symbol) of a file status or a link result; "!" for an unverified link."""
+    return MARKS.get(status, ("warn", "!"))
 
 
 def label(word):

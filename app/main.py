@@ -18,7 +18,7 @@ from app.github import GitHubClient
 from app.google import make_oauth
 from app.headcount import HeadCountService
 from app.identity import StudentIdentity
-from app.labels import label
+from app.labels import label, mark as status_mark
 from app.jobs import JobRunner
 from app.lecturer import LecturerAccess
 from app.llm import LlmGateway
@@ -71,6 +71,7 @@ def create_app(settings=None, google=None, counter=None, llm=None, spawn=None, g
     )
     templates = Jinja2Templates(directory=str(TEMPLATES))
     templates.env.filters["label"] = label  # Hebrew labels of the stored words (NFR-11).
+    templates.env.filters["mark"] = status_mark  # Colour class and symbol of a check status.
 
     # The lecturer session is a signed cookie. max_age is set explicitly (EDD 6).
     app.add_middleware(

@@ -514,6 +514,23 @@ def test_overview_tc93(service, github):
         ("README.md", "תקין: 1 (מאגרים: 1)"), ("other.md", None)
     ]
     first, second = overview["rows"]
-    assert first["statuses"] == ["תקין (3.9 KB)", "-"] and first["repo"] == "some-user/repo-a"
-    assert second["statuses"] == ["-", "-"] and second["flags"] == "private or not found"
-    assert second["remarks"] is None
+    readme, other = first["cells"]  # other.md was added after the run: no result.
+    assert (readme["status"], readme["kb"], other) == ("ok", 3.9, None) and first["repo"] == "some-user/repo-a"
+    assert first["ok"] == 1
+    assert second["cells"] == [None, None] and second["ok"] is None
+    assert second["flags"] == "private or not found" and second["remarks"] is None
+    assert [i["ok_count"] for i in overview["items"]] == ["1/1", None]
+
+
+# TC-93: most problems first, equal numbers keep the CSV order, a repo with no result comes last.
+def test_overview_sort_tc93(service, github):
+    for name, files in {"u/all": {"a.md": 1500, "b.md": 1500}, "u/first": {"a.md": 1500},
+                        "u/none": {}, "u/second": {"b.md": 1500}}.items():
+        github.repos[name] = files
+    service.save_checklist("A: a.md | 1-2\nB: b.md | 1-2")
+    order = ["u/all", "u/secret", "u/first", "u/none", "u/second"]
+    service.start_class_review([f"https://github.com/{name}" for name in order])
+    rows = service.overview()["rows"]
+    assert [(r["repo"], r["ok"]) for r in rows] == [
+        ("u/none", 0), ("u/first", 1), ("u/second", 1), ("u/all", 2), ("u/secret", None)
+    ]
