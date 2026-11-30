@@ -1,6 +1,6 @@
 # Ex2 – Web-based Teaching Tool
 
-Status: F1-F5 built and live-checked (26-30/11), with limits ([results](docs/results.md)). Deadline: Monday 30/11/2026, 23:59.
+Status: F1-F5 built and live-checked (26-30/11), with limits ([results](docs/results.md)).
 
 ## What it is
 
