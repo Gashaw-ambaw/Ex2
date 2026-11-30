@@ -95,7 +95,7 @@ def test_no_gap_on_review(app, lecturer, counter):
     counter.number = 3
     upload(lecturer)
     page = lecturer.get("/class/review").text
-    assert "אין פער" in page and "נספרו" not in page
+    assert "סימונים: 3, נספרו: 3. אין פער" in page and "יש לבדוק" not in page
 
 
 def test_review_without_a_photo_has_no_line(app, lecturer):
