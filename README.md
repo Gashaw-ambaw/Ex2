@@ -6,6 +6,10 @@ Status: F1-F5 built and live-checked (26-30/11), with limits ([results](docs/res
 
 Ex2 is a web app for one class: QR attendance with a photo head count, anonymous comments, quick polls, a lecture summary and a homework repo check. Students use their phones, with no installation.
 
+## Demo video
+
+[Watch the demo (4:15, Hebrew captions, no sound)](demo/Ex2_demo.mp4). Recorded with demo data; external services are simulated.
+
 ## Problem
 
 Taking attendance by hand costs lecture time, and a simple self-service tool is easy to cheat. It must be simple but reliable enough to trust, and answer two questions: **identity** (is this person enrolled?) and **presence** (is this person in the class now?).
@@ -76,7 +80,7 @@ A phone cannot reach `127.0.0.1`, so try the student flow on the deployed app. T
 
 ## Project structure
 
-`app/` code (routes in `main.py`, one module per component; `templates/` pages; `models/` head count model; `fonts/`) · `tests/` · `docs/` · `sample_data/` synthetic files · `spikes/` early experiments.
+`app/` code (routes in `main.py`, one module per component; `templates/` pages; `models/` head count model; `fonts/`) · `tests/` · `docs/` · `demo/` demo video · `sample_data/` synthetic files · `spikes/` early experiments.
 
 ## Deployment
 
